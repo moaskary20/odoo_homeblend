@@ -6,7 +6,7 @@
             <table class="hb-party-table">
                 <tr t-if="party">
                     <th>الاسم</th>
-                    <td t-field="party.name"/>
+                    <td><span t-field="party.name"/></td>
                 </tr>
                 <tr t-if="party and (party.street or party.street2)">
                     <th>العنوان</th>
@@ -17,27 +17,27 @@
                 </tr>
                 <tr t-if="party and party.city">
                     <th>المدينة</th>
-                    <td t-field="party.city"/>
+                    <td><span t-field="party.city"/></td>
                 </tr>
                 <tr t-if="party and party.state_id">
                     <th>المحافظة</th>
-                    <td t-field="party.state_id"/>
+                    <td><span t-field="party.state_id"/></td>
                 </tr>
                 <tr t-if="party and party.country_id">
                     <th>الدولة</th>
-                    <td t-field="party.country_id"/>
+                    <td><span t-field="party.country_id"/></td>
                 </tr>
                 <tr t-if="party and (party.mobile or party.phone)">
                     <th>الموبايل</th>
-                    <td t-out="party.mobile or party.phone"/>
+                    <td><span t-out="party.mobile or party.phone"/></td>
                 </tr>
                 <tr t-if="party and party.vat">
                     <th>الرقم الضريبي</th>
-                    <td t-field="party.vat"/>
+                    <td><span t-field="party.vat"/></td>
                 </tr>
-                <tr t-if="party and 'national_id' in party._fields and party.national_id">
+                <tr t-if="party and party.national_id">
                     <th>الرقم القومي</th>
-                    <td t-field="party.national_id"/>
+                    <td><span t-field="party.national_id"/></td>
                 </tr>
             </table>
         </div>
