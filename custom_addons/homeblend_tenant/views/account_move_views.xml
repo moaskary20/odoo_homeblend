@@ -38,6 +38,12 @@
             <xpath expr="//field[@name='invoice_line_ids']/form//field[@name='analytic_distribution']" position="attributes">
                 <attribute name="invisible">parent.move_type in ('out_invoice', 'out_refund', 'out_receipt')</attribute>
             </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='account_id']" position="attributes">
+                <attribute name="column_invisible">parent.move_type in ('out_invoice', 'out_refund', 'out_receipt')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/form//field[@name='account_id']" position="attributes">
+                <attribute name="invisible">parent.move_type in ('out_invoice', 'out_refund', 'out_receipt')</attribute>
+            </xpath>
             <xpath expr="//field[@name='partner_id'][@widget='res_partner_many2one']" position="attributes">
                 <attribute name="required">move_type in ('out_invoice', 'out_refund', 'out_receipt')</attribute>
                 <attribute name="context">{
