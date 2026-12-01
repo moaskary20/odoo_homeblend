@@ -91,7 +91,7 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
     )
     hb_discount_request_note = fields.Text(string="ملاحظة طلب الخصم", copy=False)
     hb_discount_requested_percent = fields.Float(string="النسبة المطلوبة", copy=False)
-    hb_discount_requested_amount = fields.Monetary(string="المبلغ المطلوب", copy=False)
+    hb_discount_requested_amount = fields.Float(string="المبلغ المطلوب", copy=False)
     hb_discount_approver_id = fields.Many2one("res.users", string="مدير الخصم", copy=False)
     hb_discount_activity_id = fields.Many2one("mail.activity", string="نشاط موافقة الخصم", copy=False)
     hb_is_discount_approver = fields.Boolean(compute="_compute_hb_is_discount_approver")
