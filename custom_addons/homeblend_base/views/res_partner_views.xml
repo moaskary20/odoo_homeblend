@@ -5,6 +5,18 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_type']" position="before">
+                <field name="customer_rank" invisible="1"/>
+            </xpath>
+            <xpath expr="//sheet/div[hasclass('mb8')]//field[@name='phone']" position="attributes">
+                <attribute name="required">customer_rank &gt; 0 and not parent_id</attribute>
+                <attribute name="placeholder">رقم الهاتف</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vat']" position="before">
+                <field name="national_id" placeholder="14 رقماً"
+                       required="customer_rank &gt; 0 and not is_company and not parent_id"
+                       invisible="is_company"/>
+            </xpath>
             <xpath expr="//page[@name='sales_purchases']" position="after">
                 <page string="Home Blend" name="homeblend_tenant">
                     <group>

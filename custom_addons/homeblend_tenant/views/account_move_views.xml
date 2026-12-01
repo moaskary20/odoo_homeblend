@@ -23,6 +23,15 @@
             <xpath expr="//field[@name='invoice_line_ids']/form//field[@name='product_id']" position="attributes">
                 <attribute name="widget">many2one_barcode</attribute>
             </xpath>
+            <xpath expr="//field[@name='partner_id'][@widget='res_partner_many2one']" position="attributes">
+                <attribute name="context">{
+                    'res_partner_search_mode': (context.get('default_move_type', 'entry') in ('out_invoice', 'out_refund', 'out_receipt') and 'customer') or (context.get('default_move_type', 'entry') in ('in_invoice', 'in_refund', 'in_receipt') and 'supplier') or False,
+                    'show_address': 1,
+                    'default_is_company': context.get('default_move_type', 'entry') not in ('out_invoice', 'out_refund', 'out_receipt'),
+                    'show_vat': True,
+                    'default_customer_rank': 1 if context.get('default_move_type') in ('out_invoice', 'out_refund', 'out_receipt') else 0,
+                }</attribute>
+            </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="tenant_id"/>
                 <field name="is_commission_invoice" invisible="1"/>

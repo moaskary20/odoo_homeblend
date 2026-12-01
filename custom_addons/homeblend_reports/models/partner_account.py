@@ -67,7 +67,7 @@ class HomeblendPartnerAccountWizard(models.TransientModel):
             if updates:
                 partner.write(updates)
         else:
-            partner = self.env["res.partner"].sudo().create({
+            partner = self.env["res.partner"].sudo().with_context(hb_skip_customer_identity=True).create({
                 "name": self.name,
                 "phone": self.phone,
                 "vat": self.vat,

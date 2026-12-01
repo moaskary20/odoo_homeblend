@@ -32,7 +32,7 @@ class ResPartner(models.Model):
         contact = company.child_ids.filtered(lambda p: p.hb_is_bearing_contact)[:1]
         if contact:
             return contact
-        return self.env["res.partner"].sudo().create({
+        return self.env["res.partner"].sudo().with_context(hb_skip_customer_identity=True).create({
             "name": _("تحمل Home Blend - %s") % (company.name or company.id),
             "parent_id": company.id,
             "type": "other",

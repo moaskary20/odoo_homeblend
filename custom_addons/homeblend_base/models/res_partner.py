@@ -1,4 +1,5 @@
-from odoo import fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError, UserError
 
 
 class ResPartner(models.Model):
@@ -7,6 +8,7 @@ class ResPartner(models.Model):
     is_tenant = fields.Boolean(string="مستأجر Home Blend")
     commercial_register = fields.Char(string="السجل التجاري")
     tax_id_number = fields.Char(string="الرقم الضريبي")
+    national_id = fields.Char(string="الرقم القومي", index=True, copy=False)
     responsible_ids = fields.Many2many(
         "res.partner",
         "homeblend_partner_responsible_rel",
@@ -23,13 +25,61 @@ class ResPartner(models.Model):
     supplier_lead_days = fields.Integer(string="مدة التوريد (أيام)")
     supplier_quality_score = fields.Float(string="تقييم جودة المورد", digits=(16, 2))
 
+    def _hb_is_customer_record(self):
+        self.ensure_one()
+        if self.env.context.get("hb_skip_customer_identity") or self.env.context.get("install_mode"):
+            return False
+        if self.parent_id:
+            return False
+        if getattr(self, "hb_is_bearing_contact", False):
+            return False
+        if self.customer_rank > 0:
+            return True
+        return self.env.context.get("res_partner_search_mode") == "customer" or bool(
+            self.env.context.get("default_customer_rank")
+        )
+
+    def _hb_check_customer_identity(self):
+        for partner in self:
+            if not partner._hb_is_customer_record():
+                continue
+            if not (partner.phone or "").strip() and not (partner.mobile or "").strip():
+                raise ValidationError(_("رقم الهاتف مطلوب عند إنشاء العميل."))
+            if partner.is_company:
+                continue
+            nid = (partner.national_id or "").strip()
+            if not nid:
+                raise ValidationError(_("الرقم القومي مطلوب عند إنشاء العميل."))
+            if not nid.isdigit() or len(nid) != 14:
+                raise ValidationError(_("الرقم القومي يجب أن يكون 14 رقماً."))
+            duplicate = self.search_count([
+                ("national_id", "=", nid),
+                ("id", "!=", partner.id),
+            ])
+            if duplicate:
+                raise ValidationError(_("الرقم القومي %s مستخدم لعميل آخر.") % nid)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        partners = super().create(vals_list)
+        partners._hb_check_customer_identity()
+        return partners
+
     def write(self, vals):
         res = super().write(vals)
         if "credit_limit_amount" in vals:
             for partner in self:
                 if partner.credit_limit_amount:
                     super(ResPartner, partner.sudo()).write({"credit_limit": partner.credit_limit_amount})
+        if any(key in vals for key in ("phone", "mobile", "national_id", "is_company")):
+            self._hb_check_customer_identity()
         return res
+
+    @api.model
+    def name_create(self, name):
+        if self.env.context.get("res_partner_search_mode") == "customer" or self.env.context.get("default_customer_rank"):
+            raise UserError(_("أنشئ العميل من النموذج مع الرقم القومي ورقم الهاتف."))
+        return super().name_create(name)
 
 
 class HomeblendPartnerGuarantee(models.Model):
