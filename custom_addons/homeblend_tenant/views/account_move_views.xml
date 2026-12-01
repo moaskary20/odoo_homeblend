@@ -42,7 +42,7 @@
                 <attribute name="required">move_type in ('out_invoice', 'out_refund', 'out_receipt')</attribute>
                 <attribute name="context">{
                     'res_partner_search_mode': (context.get('default_move_type', 'entry') in ('out_invoice', 'out_refund', 'out_receipt') and 'customer') or (context.get('default_move_type', 'entry') in ('in_invoice', 'in_refund', 'in_receipt') and 'supplier') or False,
-                    'show_address': 1,
+                    'show_address': 0,
                     'show_vat': False,
                     'default_is_company': context.get('default_move_type', 'entry') not in ('out_invoice', 'out_refund', 'out_receipt'),
                     'default_customer_rank': 1 if context.get('default_move_type') in ('out_invoice', 'out_refund', 'out_receipt') else 0,
@@ -52,10 +52,10 @@
                 <attribute name="invisible">move_type not in ('out_invoice', 'out_refund', 'out_receipt') or partner_shipping_id == partner_id</attribute>
             </xpath>
             <xpath expr="//field[@name='partner_id'][@widget='res_partner_many2one']/parent::div" position="after">
+                <field name="hb_partner_address" string="العنوان" readonly="1"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or not hb_partner_address"/>
                 <field name="hb_partner_mobile" string="الموبايل" readonly="1"
                        invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or not hb_partner_mobile"/>
-                <field name="hb_partner_phone" string="الهاتف" readonly="1"
-                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or not hb_partner_phone"/>
                 <field name="hb_partner_national_id" string="رقم البطاقة" readonly="1"
                        invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or not hb_partner_national_id"/>
                 <field name="is_commission_invoice" invisible="1"/>

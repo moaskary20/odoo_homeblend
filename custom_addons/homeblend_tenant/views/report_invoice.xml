@@ -31,10 +31,6 @@
                     <th>الموبايل</th>
                     <td t-out="party.mobile or party.phone"/>
                 </tr>
-                <tr t-if="party and party.phone">
-                    <th>الهاتف</th>
-                    <td t-field="party.phone"/>
-                </tr>
                 <tr t-if="party and party.vat">
                     <th>الرقم الضريبي</th>
                     <td t-field="party.vat"/>

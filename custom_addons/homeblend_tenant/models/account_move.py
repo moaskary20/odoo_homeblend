@@ -40,8 +40,8 @@ class AccountMove(models.Model):
         string="الموبايل",
         compute="_compute_hb_partner_identity",
     )
-    hb_partner_phone = fields.Char(
-        string="الهاتف",
+    hb_partner_address = fields.Char(
+        string="العنوان",
         compute="_compute_hb_partner_identity",
     )
     hb_partner_national_id = fields.Char(
@@ -49,15 +49,37 @@ class AccountMove(models.Model):
         compute="_compute_hb_partner_identity",
     )
 
-    @api.depends("partner_id", "partner_id.mobile", "partner_id.phone", "partner_id.national_id")
+    @api.depends(
+        "partner_id",
+        "partner_id.mobile",
+        "partner_id.phone",
+        "partner_id.national_id",
+        "partner_id.street",
+        "partner_id.street2",
+        "partner_id.city",
+        "partner_id.state_id",
+        "partner_id.country_id",
+    )
     def _compute_hb_partner_identity(self):
         for move in self:
             partner = move.partner_id
-            mobile = (partner.mobile or "").strip() if partner else ""
-            phone = (partner.phone or "").strip() if partner else ""
-            move.hb_partner_mobile = mobile or phone
-            move.hb_partner_phone = phone if phone and phone != mobile else ""
-            move.hb_partner_national_id = (partner.national_id or "") if partner else ""
+            if not partner:
+                move.hb_partner_mobile = ""
+                move.hb_partner_address = ""
+                move.hb_partner_national_id = ""
+                continue
+            move.hb_partner_mobile = (partner.mobile or partner.phone or "").strip()
+            move.hb_partner_national_id = partner.national_id or ""
+            parts = [
+                part for part in (
+                    partner.street,
+                    partner.street2,
+                    partner.city,
+                    partner.state_id.name if partner.state_id else "",
+                    partner.country_id.name if partner.country_id else "",
+                ) if part
+            ]
+            move.hb_partner_address = "، ".join(parts)
 
     @api.depends("paper_invoice")
     def _compute_has_paper_invoice(self):
