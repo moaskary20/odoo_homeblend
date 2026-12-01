@@ -3,7 +3,7 @@ from odoo.exceptions import UserError
 
 
 class SaleOrder(models.Model):
-    _inherit = ["sale.order", "barcodes.barcode_events_mixin"]
+    _inherit = ["sale.order", "barcodes.barcode_events_mixin", "homeblend.discount.document.mixin"]
 
     hb_barcode_input = fields.Char(string="مسح QR / باركود الصنف")
 
@@ -57,7 +57,27 @@ class SaleOrder(models.Model):
             term = order.tenant_contract_id.payment_term_id
             if term and not order.payment_term_id:
                 order.payment_term_id = term
+        orders._hb_check_discount_limits()
         return orders
+
+    def _hb_discount_line_values(self):
+        self.ensure_one()
+        return [
+            (line.discount, line.price_unit, line.product_uom_qty)
+            for line in self.order_line
+            if not line.display_type
+        ]
+
+    def action_confirm(self):
+        self._hb_check_discount_pending()
+        self._hb_check_discount_limits()
+        return super().action_confirm()
+
+    def write(self, vals):
+        res = super().write(vals)
+        if any(key in vals for key in ("order_line", "hb_discount_approval_state")):
+            self._hb_check_discount_limits()
+        return res
 
     def _prepare_invoice(self):
         vals = super()._prepare_invoice()
@@ -106,3 +126,22 @@ class SaleOrder(models.Model):
                 "product_id": product.id,
                 "product_uom_qty": 1,
             })
+
+
+class SaleOrderLine(models.Model):
+    _inherit = "sale.order.line"
+
+    def write(self, vals):
+        if "discount" in vals:
+            self.mapped("order_id")._hb_assert_can_edit_discount()
+        res = super().write(vals)
+        if "discount" in vals:
+            self.mapped("order_id")._hb_check_discount_limits()
+        return res
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        if any(vals.get("discount") for vals in vals_list):
+            lines.mapped("order_id")._hb_check_discount_limits()
+        return lines

@@ -4,7 +4,7 @@ from odoo.fields import Command
 
 
 class AccountMove(models.Model):
-    _inherit = ["account.move", "barcodes.barcode_events_mixin"]
+    _inherit = ["account.move", "barcodes.barcode_events_mixin", "homeblend.discount.document.mixin"]
 
     hb_barcode_input = fields.Char(string="مسح باركود الصنف")
 
@@ -129,7 +129,26 @@ class AccountMove(models.Model):
             if vals:
                 move.with_context(hb_skip_contract_sync=True).write(vals)
 
+    def _hb_discount_applies(self):
+        self.ensure_one()
+        if self.move_type not in ("out_invoice", "out_refund", "out_receipt"):
+            return False
+        if self.is_commission_invoice or self.is_late_fee_invoice or self.hb_bearing_role:
+            return False
+        return True
+
+    def _hb_discount_line_values(self):
+        self.ensure_one()
+        return [
+            (line.discount, line.price_unit, line.quantity)
+            for line in self.invoice_line_ids
+            if line.display_type == "product"
+        ]
+
     def _post(self, soft=True):
+        customer = self.filtered(lambda m: m.move_type in ("out_invoice", "out_refund", "out_receipt"))
+        customer._hb_check_discount_pending()
+        customer._hb_check_discount_limits()
         self._hb_check_customer_required()
         self.filtered(lambda m: m.state == "draft")._hb_sync_contract_from_lines()
         # تقسيم التحمل قبل الترحيل إن كانت الفاتورة ما زالت مسودة المصدر
@@ -362,6 +381,7 @@ class AccountMove(models.Model):
     def create(self, vals_list):
         moves = super().create(vals_list)
         moves.filtered(lambda move: move.invoice_line_ids)._hb_check_customer_required()
+        moves._hb_check_discount_limits()
         for move in moves:
             if move.move_type == "out_invoice" and not move.tenant_id and move.invoice_origin:
                 so = self.env["sale.order"].search([("name", "=", move.invoice_origin)], limit=1)
@@ -375,6 +395,8 @@ class AccountMove(models.Model):
         res = super().write(vals)
         if "partner_id" in vals or "move_type" in vals:
             self._hb_check_customer_required()
+        if "invoice_line_ids" in vals or "hb_discount_approval_state" in vals:
+            self._hb_check_discount_limits()
         if "paper_invoice" in vals or "paper_invoice_filename" in vals:
             self._sync_paper_invoice_document()
         return res
@@ -470,3 +492,18 @@ class AccountMoveLine(models.Model):
                 line.hb_contract_label = ""
             else:
                 line.hb_contract_label = contract.tenant_id.display_name or contract.name or ""
+
+    def write(self, vals):
+        if "discount" in vals:
+            self.mapped("move_id")._hb_assert_can_edit_discount()
+        res = super().write(vals)
+        if "discount" in vals:
+            self.mapped("move_id")._hb_check_discount_limits()
+        return res
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        if any(vals.get("discount") for vals in vals_list):
+            lines.mapped("move_id")._hb_check_discount_limits()
+        return lines

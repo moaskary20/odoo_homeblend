@@ -5,6 +5,21 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_hb_request_discount_approval" type="object"
+                        string="إرسال للمدير لخصم أكبر"
+                        class="btn-secondary"
+                        invisible="state != 'draft' or move_type not in ('out_invoice', 'out_refund', 'out_receipt') or hb_discount_approval_state == 'pending'"/>
+                <button name="action_hb_approve_discount" type="object"
+                        string="موافقة على الخصم"
+                        class="btn-primary"
+                        invisible="hb_discount_approval_state != 'pending' or not hb_is_discount_approver or move_type not in ('out_invoice', 'out_refund', 'out_receipt')"/>
+                <button name="action_hb_reject_discount" type="object"
+                        string="رفض الخصم"
+                        invisible="hb_discount_approval_state != 'pending' or not hb_is_discount_approver or move_type not in ('out_invoice', 'out_refund', 'out_receipt')"/>
+                <field name="hb_discount_approval_state" widget="badge"
+                       invisible="hb_discount_approval_state == 'none' or move_type not in ('out_invoice', 'out_refund', 'out_receipt')"/>
+            </xpath>
             <xpath expr="//page[@name='invoice_tab']" position="before">
                 <group string="مسح الصنف بالباركود"
                        invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or state != 'draft'">
@@ -70,6 +85,15 @@
                 <field name="homeblend_qr_payload" string="QR الفاتورة" invisible="state != 'posted'" widget="CopyClipboardChar"/>
                 <field name="hb_bearing_role" invisible="not hb_bearing_role" readonly="1"/>
                 <field name="hb_bearing_source_id" invisible="not hb_bearing_source_id" readonly="1"/>
+                <field name="hb_is_discount_approver" invisible="1"/>
+                <field name="hb_discount_approver_id" readonly="1"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or hb_discount_approval_state == 'none'"/>
+                <field name="hb_discount_requested_percent" readonly="1"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or hb_discount_approval_state == 'none'"/>
+                <field name="hb_discount_requested_amount" readonly="1"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or hb_discount_approval_state == 'none'"/>
+                <field name="hb_discount_request_note" readonly="1"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or hb_discount_approval_state == 'none'"/>
             </xpath>
         </field>
     </record>

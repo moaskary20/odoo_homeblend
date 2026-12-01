@@ -5,6 +5,21 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_hb_request_discount_approval" type="object"
+                        string="إرسال للمدير لخصم أكبر"
+                        class="btn-secondary"
+                        invisible="state not in ('draft', 'sent') or hb_discount_approval_state == 'pending'"/>
+                <button name="action_hb_approve_discount" type="object"
+                        string="موافقة على الخصم"
+                        class="btn-primary"
+                        invisible="hb_discount_approval_state != 'pending' or not hb_is_discount_approver"/>
+                <button name="action_hb_reject_discount" type="object"
+                        string="رفض الخصم"
+                        invisible="hb_discount_approval_state != 'pending' or not hb_is_discount_approver"/>
+                <field name="hb_discount_approval_state" widget="badge"
+                       invisible="hb_discount_approval_state == 'none'"/>
+            </xpath>
             <xpath expr="//field[@name='partner_id']" position="attributes">
                 <attribute name="context">{'res_partner_search_mode': 'customer', 'show_address': 1, 'default_is_company': False, 'default_customer_rank': 1}</attribute>
                 <attribute name="options">{'no_quick_create': True}</attribute>
@@ -14,6 +29,15 @@
                 <field name="tenant_contract_id" readonly="1"/>
                 <field name="commission_percent" readonly="1"/>
                 <field name="commission_base" readonly="1"/>
+                <field name="hb_is_discount_approver" invisible="1"/>
+                <field name="hb_discount_approver_id" readonly="1"
+                       invisible="hb_discount_approval_state == 'none'"/>
+                <field name="hb_discount_requested_percent" readonly="1"
+                       invisible="hb_discount_approval_state == 'none'"/>
+                <field name="hb_discount_requested_amount" readonly="1"
+                       invisible="hb_discount_approval_state == 'none'"/>
+                <field name="hb_discount_request_note" readonly="1"
+                       invisible="hb_discount_approval_state == 'none'"/>
             </xpath>
             <xpath expr="//page[@name='order_lines']" position="before">
                 <group string="مسح الصنف (QR / باركود)" invisible="state not in ('draft', 'sent')">
