@@ -1,6 +1,6 @@
 {
     "name": "Home Blend Tenants",
-    "version": "19.0.1.17.0",
+    "version": "19.0.1.18.0",
     "category": "Sales",
     "summary": "المستأجرون والعقود والعمولات",
     "author": "HomeBlend",
@@ -38,6 +38,8 @@
     "assets": {
         "web.assets_backend": [
             "homeblend_tenant/static/src/views/hide_invoice_upload.js",
+            "homeblend_tenant/static/src/views/hb_barcode_scan.js",
+            "homeblend_tenant/static/src/views/hb_barcode_scan.xml",
         ],
         "point_of_sale._assets_pos": [
             "homeblend_tenant/static/src/app/models/tenant_contract.js",

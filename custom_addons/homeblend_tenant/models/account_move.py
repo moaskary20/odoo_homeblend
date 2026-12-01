@@ -4,7 +4,9 @@ from odoo.fields import Command
 
 
 class AccountMove(models.Model):
-    _inherit = "account.move"
+    _inherit = ["account.move", "barcodes.barcode_events_mixin"]
+
+    hb_barcode_input = fields.Char(string="مسح باركود الصنف")
 
     tenant_id = fields.Many2one(
         "res.partner",
@@ -296,3 +298,55 @@ class AccountMove(models.Model):
         if self.env["pos.order"].sudo().search([("account_move", "=", self.id)], limit=1):
             return "ar_001"
         return partner_lang
+
+    def on_barcode_scanned(self, barcode):
+        if self.move_type in ("out_invoice", "out_refund", "out_receipt"):
+            self._hb_add_product_by_code(barcode)
+        return True
+
+    @api.onchange("hb_barcode_input")
+    def _onchange_hb_barcode_input(self):
+        if not self.hb_barcode_input:
+            return
+        self._hb_add_product_by_code(self.hb_barcode_input)
+        self.hb_barcode_input = False
+
+    def action_hb_scan_product(self):
+        self.ensure_one()
+        if not self.hb_barcode_input:
+            raise UserError(_("امسح أو اكتب باركود الصنف أولاً."))
+        self._hb_add_product_by_code(self.hb_barcode_input)
+        self.hb_barcode_input = False
+        return True
+
+    def _hb_add_product_by_code(self, code):
+        self.ensure_one()
+        if self.move_type not in ("out_invoice", "out_refund", "out_receipt"):
+            return
+        if self.state != "draft":
+            raise UserError(_("يمكن مسح الأصناف في الفاتورة وهي مسودة فقط."))
+        value = (code or "").strip()
+        if not value:
+            return
+        Product = self.env["product.product"]
+        product = Product.search([
+            "|",
+            ("barcode", "=", value),
+            ("default_code", "=", value),
+        ], limit=1)
+        if not product:
+            product = Product.search([("barcode", "ilike", value)], limit=1)
+        if not product:
+            raise UserError(_("لا يوجد صنف بهذا الباركود: %s") % value)
+        line = self.invoice_line_ids.filtered(
+            lambda l: l.product_id == product and l.display_type == "product"
+        )[:1]
+        if line:
+            line.quantity += 1
+            return
+        self.invoice_line_ids += self.env["account.move.line"].new({
+            "move_id": self.id,
+            "product_id": product.id,
+            "quantity": 1,
+            "display_type": "product",
+        })

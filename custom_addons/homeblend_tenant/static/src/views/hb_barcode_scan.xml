@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="homeblend_tenant.HbBarcodeScanField">
+        <div class="o_row d-flex align-items-center w-100 gap-1">
+            <t t-call="web.CharField"/>
+            <button t-if="showCameraButton"
+                    type="button"
+                    class="btn btn-secondary o_barcode"
+                    t-att-title="cameraTitle"
+                    t-on-click="onCameraScan">
+                <i class="fa fa-camera"/> كاميرا
+            </button>
+        </div>
+    </t>
+</templates>

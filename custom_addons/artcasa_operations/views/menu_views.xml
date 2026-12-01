@@ -18,7 +18,7 @@
     <menuitem id="menu_artcasa_credit_notes" name="إشعارات العملاء"
               parent="menu_artcasa_sales" action="account.action_move_out_refund_type" sequence="20"/>
     <menuitem id="menu_artcasa_pos" name="فوترة بالماسح"
-              parent="menu_artcasa_sales" action="point_of_sale.action_pos_config_kanban" sequence="22"/>
+              parent="menu_artcasa_sales" action="point_of_sale.action_pos_config_kanban" sequence="22" active="False"/>
     <menuitem id="menu_artcasa_customers" name="العملاء"
               parent="menu_artcasa_sales" action="account.res_partner_action_customer" sequence="30"/>
 
