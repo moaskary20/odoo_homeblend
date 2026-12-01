@@ -1,42 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="hb_party_card">
-        <div class="hb-party-card" dir="rtl">
-            <div class="hb-party-title" t-out="party_title"/>
-            <div class="hb-party-body">
-                <div class="hb-party-row" t-if="party">
-                    <span class="hb-k">الاسم</span>
-                    <span class="hb-v"><span t-field="party.name"/></span>
-                </div>
-                <div class="hb-party-row" t-if="party and (party.street or party.street2 or party.city or party.state_id or party.country_id)">
-                    <span class="hb-k">العنوان</span>
-                    <span class="hb-v">
-                        <t t-if="party.street"><span t-field="party.street"/></t>
-                        <t t-if="party.street2">، <span t-field="party.street2"/></t>
-                        <t t-if="party.city">، <span t-field="party.city"/></t>
-                        <t t-if="party.state_id">، <span t-field="party.state_id"/></t>
-                        <t t-if="party.country_id">، <span t-field="party.country_id"/></t>
-                    </span>
-                </div>
-                <div class="hb-party-row" t-if="party and (party.mobile or party.phone)">
-                    <span class="hb-k">الموبايل</span>
-                    <span class="hb-v"><span t-out="party.mobile or party.phone"/></span>
-                </div>
-                <div class="hb-party-row" t-if="party and party.vat">
-                    <span class="hb-k">الرقم الضريبي</span>
-                    <span class="hb-v"><span t-field="party.vat"/></span>
-                </div>
-                <div class="hb-party-row" t-if="party and party.national_id">
-                    <span class="hb-k">الرقم القومي</span>
-                    <span class="hb-v"><span t-field="party.national_id"/></span>
+    <template id="hb_invoice_header">
+        <div class="hb-inv" dir="rtl">
+            <table class="hb-inv-meta">
+                <tr>
+                    <td class="hb-inv-meta-main">
+                        <div>
+                            <strong>رقم الفاتورة: </strong>
+                            <span t-field="o.name"/>
+                        </div>
+                        <div>
+                            <strong>تاريخ الفاتورة: </strong>
+                            <span t-field="o.invoice_date"/>
+                        </div>
+                        <div t-if="o.invoice_date_due">
+                            <strong>تاريخ الاستحقاق: </strong>
+                            <span t-field="o.invoice_date_due"/>
+                        </div>
+                    </td>
+                    <td class="hb-inv-meta-co">
+                        <div>
+                            <strong>العنوان: </strong>
+                            <t t-if="company.city"><span t-field="company.city"/>، </t>
+                            <span t-field="company.country_id"/>
+                        </div>
+                        <div t-if="company.email">
+                            <strong>البريد الإلكتروني: </strong>
+                            <span t-field="company.email"/>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="hb-cust">
+                <div class="hb-cust-h">العميل</div>
+                <div class="hb-cust-b">
+                    <div>
+                        <strong>الاسم: </strong>
+                        <span t-field="o.partner_id.name"/>
+                    </div>
+                    <div t-if="o.partner_id.street or o.partner_id.city or o.partner_id.country_id">
+                        <strong>العنوان: </strong>
+                        <t t-if="o.partner_id.street"><span t-field="o.partner_id.street"/></t>
+                        <t t-if="o.partner_id.street2">، <span t-field="o.partner_id.street2"/></t>
+                        <t t-if="o.partner_id.city">، <span t-field="o.partner_id.city"/></t>
+                        <t t-if="o.partner_id.country_id">، <span t-field="o.partner_id.country_id"/></t>
+                    </div>
+                    <div t-if="o.partner_id.mobile or o.partner_id.phone">
+                        <strong>الموبايل: </strong>
+                        <span t-out="o.partner_id.mobile or o.partner_id.phone"/>
+                    </div>
+                    <div t-if="o.partner_id.national_id">
+                        <strong>الرقم القومي: </strong>
+                        <span t-field="o.partner_id.national_id"/>
+                    </div>
                 </div>
             </div>
+
+            <table class="hb-info-cards">
+                <tr>
+                    <td>
+                        <div class="hb-info-card">
+                            <div class="hb-info-l">رقم الفاتورة:</div>
+                            <div class="hb-info-v"><span t-field="o.name"/></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hb-info-card">
+                            <div class="hb-info-l">تاريخ الفاتورة:</div>
+                            <div class="hb-info-v"><span t-field="o.invoice_date"/></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hb-info-card">
+                            <div class="hb-info-l">تاريخ الاستحقاق:</div>
+                            <div class="hb-info-v">
+                                <span t-if="o.invoice_date_due" t-field="o.invoice_date_due"/>
+                                <span t-else="">—</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+            <div class="hb-table-title">جدول الفاتورة</div>
         </div>
     </template>
 
     <template id="external_layout_standard_hb" inherit_id="web.external_layout_standard">
         <xpath expr="//div[contains(@t-attf-class, 'header')]" position="attributes">
             <attribute name="dir">rtl</attribute>
+            <attribute name="t-attf-class">header o_company_#{company.id}_layout #{o and o._name == 'account.move' and o.move_type in ('out_invoice', 'out_refund', 'out_receipt') and 'hb-invoice-header' or ''}</attribute>
         </xpath>
         <xpath expr="//div[contains(@t-attf-class, 'article')]" position="attributes">
             <attribute name="dir">rtl</attribute>
@@ -46,12 +99,7 @@
         </xpath>
         <xpath expr="//div[@name='company_address']" position="replace">
             <div class="col-6" name="company_address" dir="rtl">
-                <t t-if="o and o._name == 'account.move' and o.move_type in ('out_invoice', 'out_refund', 'out_receipt')">
-                    <t t-call="homeblend_tenant.hb_party_card">
-                        <t t-set="party" t-value="company.partner_id"/>
-                        <t t-set="party_title">الشركة</t>
-                    </t>
-                </t>
+                <t t-if="o and o._name == 'account.move' and o.move_type in ('out_invoice', 'out_refund', 'out_receipt')"/>
                 <t t-else="">
                     <ul class="list-unstyled" name="company_address_list">
                         <li t-if="company.is_company_details_empty">
@@ -65,8 +113,7 @@
             </div>
         </xpath>
         <xpath expr="//h2[@t-out='layout_document_title']" position="attributes">
-            <attribute name="class">hb-doc-title</attribute>
-            <attribute name="dir">rtl</attribute>
+            <attribute name="t-att-style">'display:none' if o and o._name == 'account.move' and o.move_type in ('out_invoice', 'out_refund', 'out_receipt') else None</attribute>
         </xpath>
     </template>
 
@@ -79,29 +126,23 @@
         </xpath>
         <xpath expr="//div[hasclass('invoice_main')]" position="attributes">
             <attribute name="dir">rtl</attribute>
+            <attribute name="t-att-class">'clearfix invoice_main hb-invoice-doc' if o.move_type in ('out_invoice', 'out_refund', 'out_receipt') else 'clearfix invoice_main'</attribute>
         </xpath>
         <xpath expr="//div[@name='no_shipping']/t[@t-set='address']" position="replace">
-            <t t-set="address">
-                <t t-call="homeblend_tenant.hb_party_card">
-                    <t t-set="party" t-value="o.partner_id"/>
-                    <t t-set="party_title">العميل</t>
-                </t>
-            </t>
+            <t t-set="address" t-value="False"/>
         </xpath>
         <xpath expr="//div[@name='address_same_as_shipping']/t[@t-set='address']" position="replace">
-            <t t-set="address">
-                <t t-call="homeblend_tenant.hb_party_card">
-                    <t t-set="party" t-value="o.partner_id"/>
-                    <t t-set="party_title">العميل</t>
-                </t>
-            </t>
+            <t t-set="address" t-value="False"/>
         </xpath>
         <xpath expr="//div[@name='address_not_same_as_shipping']/t[@t-set='address']" position="replace">
-            <t t-set="address">
-                <t t-call="homeblend_tenant.hb_party_card">
-                    <t t-set="party" t-value="o.partner_id"/>
-                    <t t-set="party_title">العميل</t>
-                </t>
+            <t t-set="address" t-value="False"/>
+        </xpath>
+        <xpath expr="//div[@id='informations']" position="attributes">
+            <attribute name="t-if">o.move_type not in ('out_invoice', 'out_refund', 'out_receipt') and (o.invoice_date or (o.invoice_date_due and o.move_type == 'out_invoice' and o.state == 'posted') or o.delivery_date or o.invoice_origin or o.partner_id.ref or o.ref or o.invoice_incoterm_id)</attribute>
+        </xpath>
+        <xpath expr="//table[@name='invoice_line_table']" position="before">
+            <t t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt')">
+                <t t-call="homeblend_tenant.hb_invoice_header"/>
             </t>
         </xpath>
     </template>
@@ -110,11 +151,25 @@
             <attribute name="t-if">False</attribute>
         </xpath>
         <xpath expr="//div[@id='qrcode']" position="after">
-            <div id="homeblend_invoice_barcode" t-if="o.name and o.name != '/' and o.move_type in ('out_invoice', 'out_refund')" class="mt-2">
-                <strong>باركود الفاتورة</strong>
-                <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s&amp;quiet=%s' % ('Code128', o.name, 360, 70, 0)"
-                     style="display:block;max-width:280px;height:48px;" alt="invoice barcode"/>
-                <div t-out="o.name"/>
+            <div id="homeblend_invoice_barcode" t-if="o.name and o.name != '/' and o.move_type in ('out_invoice', 'out_refund')" class="hb-inv-foot">
+                <div class="hb-pay">
+                    <div>
+                        <strong>التواصل بشأن الدفع: </strong>
+                        <span t-out="o.payment_reference or o.name"/>
+                    </div>
+                    <div t-if="o.partner_bank_id">
+                        <strong>البنك: </strong>
+                        <span t-field="o.partner_bank_id.bank_id"/>
+                        <t t-if="o.partner_bank_id.acc_number"> — حساب: <span t-field="o.partner_bank_id.acc_number"/></t>
+                    </div>
+                    <div t-if="o.company_id.email">
+                        <strong>البريد الإلكتروني: </strong>
+                        <span t-field="o.company_id.email"/>
+                    </div>
+                </div>
+                <img t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s&amp;quiet=%s' % ('Code128', o.name, 400, 70, 0)"
+                     style="display:block;margin:10px auto 4px;max-width:260px;height:46px;" alt="invoice barcode"/>
+                <div class="hb-bar-caption" t-out="o.name"/>
             </div>
         </xpath>
     </template>

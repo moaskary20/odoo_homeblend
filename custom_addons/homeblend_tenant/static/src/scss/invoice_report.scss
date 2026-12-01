@@ -1,190 +1,230 @@
-/* خط Tajawal (نفس ملفات Google Fonts في أودو) وتصميم أوضح لفاتورة العميل */
+/* فاتورة Home Blend — Tajawal + شعار الشركة */
 .o_body_html,
 .o_body_pdf,
 .invoice_main,
-.invoice_main * {
+.invoice_main *,
+.header,
+.article,
+.footer,
+.hb-inv,
+.hb-inv * {
     font-family: "Tajawal", "Noto Kufi Arabic", sans-serif !important;
 }
 
 .invoice_main {
-    color: #1c1612;
+    color: #111;
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.55;
 }
 
-.invoice_main .page {
-    padding-top: 4px;
+.hb-invoice-header {
+    text-align: center !important;
+    direction: rtl;
 }
 
-.invoice_main h2,
-.invoice_main .h2,
-.o_company_invoice_title,
-.invoice_main span[t-field="o.name"] {
-    font-weight: 800 !important;
-    color: #3d2b1f;
+.hb-invoice-header .d-flex {
+    display: block !important;
+    text-align: center;
 }
 
-.invoice_main #informations {
-    background: #f6f0e6;
-    border: 1px solid #e6d9c6;
-    border-radius: 10px;
-    padding: 12px 16px;
-    margin-bottom: 18px;
+.hb-invoice-header img,
+.hb-invoice-header .o_company_logo_small {
+    display: block !important;
+    margin: 0 auto 6px !important;
+    max-height: 72px !important;
+    max-width: 240px !important;
+    float: none !important;
 }
 
-.invoice_main #informations strong {
-    color: #6b5848;
-    font-weight: 700;
-    font-size: 11px;
+.hb-invoice-header .o_company_tagline,
+.hb-invoice-header [name="company_address"] {
+    display: none !important;
 }
 
-.invoice_main table.o_main_table {
+.hb-invoice-header:after {
+    content: "";
+    display: block;
     width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    overflow: hidden;
+    border-bottom: 1px solid #d0d0d0;
+    margin: 8px 0 4px;
 }
 
-.invoice_main table.o_main_table thead tr th {
-    background: #3d2b1f !important;
-    color: #fff8ef !important;
-    font-weight: 700;
+.hb-inv {
+    direction: rtl;
+    text-align: right;
+    margin: 0 0 10px;
+}
+
+.hb-inv-meta {
+    width: 100%;
+    margin: 8px 0 14px;
+    border: 0;
+}
+
+.hb-inv-meta td {
+    vertical-align: top;
     font-size: 12px;
-    padding: 9px 10px;
+    line-height: 1.7;
+    border: 0;
+    padding: 0;
+}
+
+.hb-inv-meta-main {
+    width: 55%;
+    text-align: right;
+}
+
+.hb-inv-meta-co {
+    width: 45%;
+    text-align: left;
+    direction: rtl;
+}
+
+.hb-cust {
+    border: 1px solid #d8d8d8;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0 0 14px;
+}
+
+.hb-cust-h {
+    background: #f3f3f3;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 13px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.hb-cust-b {
+    padding: 10px 14px 12px;
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.hb-cust-b strong {
+    font-weight: 800;
+}
+
+.hb-info-cards {
+    width: 100%;
+    border: 0;
+    margin: 0 0 16px;
+    border-spacing: 8px 0;
+    border-collapse: separate;
+}
+
+.hb-info-cards td {
+    width: 33.33%;
+    border: 0;
+    padding: 0;
+    vertical-align: top;
+}
+
+.hb-info-card {
+    background: #f4f4f4;
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+}
+
+.hb-info-l {
+    font-size: 11px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.hb-info-v {
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.hb-table-title {
+    font-weight: 800;
+    font-size: 14px;
+    margin: 4px 0 8px;
+    text-align: right;
+}
+
+.hb-invoice-doc table.o_main_table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #d8d8d8;
+}
+
+.hb-invoice-doc table.o_main_table thead tr th {
+    background: #f3f3f3 !important;
+    color: #111 !important;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #d8d8d8 !important;
+    text-align: center;
+}
+
+.hb-invoice-doc table.o_main_table thead tr th:first-child,
+.hb-invoice-doc table.o_main_table tbody tr td:first-child {
+    text-align: right;
+}
+
+.hb-invoice-doc table.o_main_table tbody tr td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #ececec !important;
+    vertical-align: middle;
+    font-size: 12px;
+}
+
+.hb-invoice-doc #total {
+    width: auto !important;
+    float: left !important;
+    margin-top: 12px;
+}
+
+.hb-invoice-doc #total table,
+.hb-invoice-doc .o_total {
     border: 0 !important;
 }
 
-.invoice_main table.o_main_table thead tr th:first-child {
-    border-top-right-radius: 8px;
+.hb-invoice-doc #total td {
+    padding: 4px 10px !important;
+    background: transparent !important;
+    font-size: 13px;
 }
 
-.invoice_main table.o_main_table thead tr th:last-child {
-    border-top-left-radius: 8px;
+.hb-invoice-doc #total tr.o_total td,
+.hb-invoice-doc #total .o_total td,
+.hb-invoice-doc tr.o_total td {
+    background: #3d6d75 !important;
+    color: #fff !important;
+    font-weight: 800 !important;
+    font-size: 15px !important;
+    padding: 8px 14px !important;
 }
 
-.invoice_main table.o_main_table tbody tr td {
-    padding: 8px 10px;
-    border-bottom: 1px solid #efe6d8 !important;
-    vertical-align: middle;
+.hb-inv-foot {
+    clear: both;
+    margin-top: 28px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.7;
 }
 
-.invoice_main table.o_main_table tbody tr:nth-child(even) td {
-    background: #fbf8f3;
+.hb-pay {
+    margin-bottom: 8px;
 }
 
-.invoice_main table.o_main_table tbody tr.o_line_section td {
-    background: #efe6d8 !important;
-    font-weight: 800;
+.hb-bar-caption {
+    font-size: 11px;
+    color: #333;
 }
 
-.invoice_main #total,
-.invoice_main .o_total td,
-.invoice_main tr.o_total td {
-    background: #f6f0e6 !important;
-    font-weight: 800;
-    font-size: 14px;
-}
-
-#homeblend_invoice_barcode {
-    margin-top: 14px;
-    color: #6b5848;
-}
-
-#homeblend_invoice_barcode img {
-    margin-top: 6px;
-}
-
-.header,
 .article,
 .address,
-.o_report_layout_standard,
-.hb-doc-title {
+.o_report_layout_standard {
     direction: rtl;
     text-align: right;
-    font-family: "Tajawal", "Noto Kufi Arabic", sans-serif !important;
-}
-
-.hb-doc-title {
-    font-weight: 800 !important;
-    color: #fff8ef !important;
-    background: #3d2b1f;
-    margin: 12px 0 16px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 18px !important;
-    line-height: 1.4;
-}
-
-.hb-party-card {
-    direction: rtl;
-    text-align: right;
-    font-family: "Tajawal", "Noto Kufi Arabic", sans-serif !important;
-    background: #fbf8f3;
-    border: 1px solid #e6d9c6;
-    border-right: 5px solid #3d2b1f;
-    border-radius: 8px;
-    padding: 10px 12px 6px;
-    margin: 0 0 12px;
-}
-
-.hb-party-title {
-    display: inline-block;
-    font-weight: 800;
-    font-size: 11px;
-    letter-spacing: 0;
-    color: #fff8ef;
-    background: #3d2b1f;
-    margin: 0 0 8px;
-    padding: 3px 12px;
-    border: 0;
-    border-radius: 12px;
-}
-
-.hb-party-body {
-    width: 100%;
-}
-
-.hb-party-row {
-    display: table;
-    width: 100%;
-    padding: 4px 0;
-    border-bottom: 1px solid #efe6d8;
-}
-
-.hb-party-row:last-child {
-    border-bottom: 0;
-}
-
-.hb-party-row .hb-k {
-    display: table-cell;
-    width: 30%;
-    color: #8a7360;
-    font-weight: 700;
-    font-size: 11px;
-    vertical-align: top;
-    white-space: nowrap;
-    padding-left: 8px;
-}
-
-.hb-party-row .hb-v {
-    display: table-cell;
-    color: #1c1612;
-    font-weight: 600;
-    font-size: 12px;
-    vertical-align: top;
-}
-
-.header .col-6[name='company_address'],
-.header .address,
-.article .address {
-    max-width: 48%;
-}
-
-.address {
-    direction: rtl;
 }
 
 address {
     font-style: normal;
-    line-height: 1.55;
 }
