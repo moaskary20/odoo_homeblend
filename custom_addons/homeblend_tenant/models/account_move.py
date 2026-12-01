@@ -303,7 +303,7 @@ class AccountMove(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         moves = super().create(vals_list)
-        moves._hb_check_customer_required()
+        moves.filtered(lambda move: move.invoice_line_ids)._hb_check_customer_required()
         for move in moves:
             if move.move_type == "out_invoice" and not move.tenant_id and move.invoice_origin:
                 so = self.env["sale.order"].search([("name", "=", move.invoice_origin)], limit=1)

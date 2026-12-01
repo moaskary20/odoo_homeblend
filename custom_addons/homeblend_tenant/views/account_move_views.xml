@@ -19,11 +19,7 @@
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="attributes">
                 <attribute name="options">{'can_scan_barcode': True}</attribute>
-                <attribute name="domain">
-                    context.get('default_move_type') in ('out_invoice', 'out_refund', 'out_receipt')
-                    and [('sale_ok', '=', True), ('hb_internal_product', '=', False), ('hb_contract_id', '!=', False)]
-                    or [('purchase_ok', '=', True)]
-                </attribute>
+                <attribute name="domain">context.get('default_move_type') in ('out_invoice', 'out_refund', 'out_receipt') and [('sale_ok', '=', True), ('hb_internal_product', '=', False), ('hb_contract_id', '!=', False)] or [('purchase_ok', '=', True)]</attribute>
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="after">
                 <field name="hb_contract_label" string="التعاقد / الشركة" optional="show" readonly="1"
