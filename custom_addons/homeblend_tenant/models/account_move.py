@@ -42,6 +42,13 @@ class AccountMove(models.Model):
         for move in self:
             move.has_paper_invoice = bool(move.paper_invoice)
 
+    def _hb_check_customer_required(self):
+        for move in self:
+            if move.move_type not in ("out_invoice", "out_refund", "out_receipt"):
+                continue
+            if not move.partner_id or not (move.partner_id.name or "").strip():
+                raise ValidationError(_("لا يمكن إنشاء فاتورة العميل بدون اسم العميل."))
+
     def _hb_sync_contract_from_lines(self):
         for move in self:
             if (
@@ -65,6 +72,7 @@ class AccountMove(models.Model):
                 move.with_context(hb_skip_contract_sync=True).write(vals)
 
     def _post(self, soft=True):
+        self._hb_check_customer_required()
         self.filtered(lambda m: m.state == "draft")._hb_sync_contract_from_lines()
         # تقسيم التحمل قبل الترحيل إن كانت الفاتورة ما زالت مسودة المصدر
         self.filtered(lambda m: m.state == "draft")._hb_split_bearing_invoice()
@@ -295,6 +303,7 @@ class AccountMove(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         moves = super().create(vals_list)
+        moves._hb_check_customer_required()
         for move in moves:
             if move.move_type == "out_invoice" and not move.tenant_id and move.invoice_origin:
                 so = self.env["sale.order"].search([("name", "=", move.invoice_origin)], limit=1)
@@ -306,6 +315,8 @@ class AccountMove(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
+        if "partner_id" in vals or "move_type" in vals:
+            self._hb_check_customer_required()
         if "paper_invoice" in vals or "paper_invoice_filename" in vals:
             self._sync_paper_invoice_document()
         return res
