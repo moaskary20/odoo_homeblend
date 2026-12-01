@@ -118,6 +118,22 @@
                 <t t-call="homeblend_tenant.hb_invoice_header"/>
             </t>
         </xpath>
+        <xpath expr="//th[@name='th_description']" position="after">
+            <th name="th_hb_contract" t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt')" class="text-start">
+                <span>التعاقد / الشركة</span>
+            </th>
+            <th name="th_hb_delivery" t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt')" class="text-start">
+                <span>تاريخ التسليم</span>
+            </th>
+        </xpath>
+        <xpath expr="//td[@name='account_invoice_line_name']" position="after">
+            <td name="td_hb_contract" t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt')">
+                <span t-field="line.hb_contract_label"/>
+            </td>
+            <td name="td_hb_delivery" t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt')">
+                <span t-if="'hb_delivery_date' in line._fields and line.hb_delivery_date" t-field="line.hb_delivery_date"/>
+            </td>
+        </xpath>
     </template>
     <template id="report_invoice_homeblend_qr" inherit_id="account.report_invoice_document">
         <xpath expr="//div[@id='qrcode']" position="attributes">
