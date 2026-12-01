@@ -34,6 +34,8 @@ class ResPartner(models.Model):
             return False
         if getattr(self, "hb_is_bearing_contact", False):
             return False
+        if self.is_tenant:
+            return False
         if self.customer_rank > 0:
             return True
         return self.env.context.get("res_partner_search_mode") == "customer" or bool(
@@ -85,7 +87,7 @@ class ResPartner(models.Model):
             for partner in self:
                 if partner.credit_limit_amount:
                     super(ResPartner, partner.sudo()).write({"credit_limit": partner.credit_limit_amount})
-        if any(key in vals for key in ("phone", "mobile", "national_id", "is_company", "customer_rank")):
+        if any(key in vals for key in ("phone", "mobile", "national_id", "is_company")):
             self._hb_check_customer_identity()
         return res
 
