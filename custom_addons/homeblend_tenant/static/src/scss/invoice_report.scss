@@ -175,14 +175,18 @@
 }
 
 .hb-invoice-doc #total {
-    width: auto !important;
-    float: left !important;
-    margin-top: 12px;
+    float: none !important;
+    clear: both;
+    width: 320px !important;
+    margin: 18px auto 8px !important;
+    text-align: right;
 }
 
 .hb-invoice-doc #total table,
 .hb-invoice-doc .o_total {
+    width: 100% !important;
     border: 0 !important;
+    margin: 0 auto !important;
 }
 
 .hb-invoice-doc #total td {
@@ -194,8 +198,8 @@
 .hb-invoice-doc #total tr.o_total td,
 .hb-invoice-doc #total .o_total td,
 .hb-invoice-doc tr.o_total td {
-    background: #3d6d75 !important;
-    color: #fff !important;
+    background: #3d2b1f !important;
+    color: #fff8ef !important;
     font-weight: 800 !important;
     font-size: 15px !important;
     padding: 8px 14px !important;
