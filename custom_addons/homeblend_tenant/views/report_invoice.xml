@@ -66,6 +66,7 @@
         </xpath>
         <xpath expr="//div[contains(@t-attf-class, 'footer')]" position="attributes">
             <attribute name="dir">rtl</attribute>
+            <attribute name="t-attf-class">footer o_company_#{company.id}_layout #{report_type != 'pdf' and 'mt-auto'} #{o and o._name == 'account.move' and o.move_type in ('out_invoice', 'out_refund', 'out_receipt') and 'hb-invoice-footer' or ''}</attribute>
         </xpath>
         <xpath expr="//div[@name='company_address']" position="replace">
             <div class="col-6" name="company_address" dir="rtl">
@@ -133,6 +134,9 @@
             <td name="td_hb_delivery" t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt')">
                 <span t-if="'hb_delivery_date' in line._fields and line.hb_delivery_date" t-field="line.hb_delivery_date"/>
             </td>
+        </xpath>
+        <xpath expr="//p[@name='payment_communication']" position="replace">
+            <p name="payment_communication" t-if="False"/>
         </xpath>
     </template>
     <template id="report_invoice_homeblend_qr" inherit_id="account.report_invoice_document">

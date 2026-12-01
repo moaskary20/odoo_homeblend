@@ -205,6 +205,11 @@
     padding: 8px 14px !important;
 }
 
+.hb-invoice-doc [name="payment_communication"],
+.hb-invoice-footer .o_footer_content > div:first-child {
+    display: none !important;
+}
+
 .hb-inv-foot {
     clear: both;
     margin-top: 28px;
