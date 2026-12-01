@@ -8,6 +8,13 @@
         <xpath expr="//div[hasclass('page')]" position="attributes">
             <attribute name="dir">rtl</attribute>
         </xpath>
+        <xpath expr="//th[@name='th_discount']/span" position="replace">
+            <span>خصم %</span>
+        </xpath>
+        <xpath expr="//td[@name='td_product_discount']//span[@t-field='line.discount']" position="replace">
+            <span t-if="line.discount > 0" t-field="line.discount"/>
+            <span t-if="line.discount > 0">%</span>
+        </xpath>
     </template>
 
     <template id="report_saleorder_raw_rtl" inherit_id="sale.report_saleorder_raw">

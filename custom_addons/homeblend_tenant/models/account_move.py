@@ -48,6 +48,11 @@ class AccountMove(models.Model):
         string="رقم البطاقة",
         compute="_compute_hb_partner_identity",
     )
+    hb_print_discount_amount = fields.Monetary(
+        string="الخصم",
+        compute="_compute_hb_print_discount_amount",
+        currency_field="currency_id",
+    )
 
     @api.depends(
         "partner_id",
@@ -80,6 +85,20 @@ class AccountMove(models.Model):
                 ) if part
             ]
             move.hb_partner_address = "، ".join(parts)
+
+    @api.depends(
+        "move_type",
+        "invoice_line_ids.discount",
+        "invoice_line_ids.price_unit",
+        "invoice_line_ids.quantity",
+        "invoice_line_ids.display_type",
+    )
+    def _compute_hb_print_discount_amount(self):
+        for move in self:
+            if move.move_type in ("out_invoice", "out_refund", "out_receipt"):
+                move.hb_print_discount_amount = move._hb_discount_total_amount()
+            else:
+                move.hb_print_discount_amount = 0.0
 
     @api.depends("paper_invoice")
     def _compute_has_paper_invoice(self):
