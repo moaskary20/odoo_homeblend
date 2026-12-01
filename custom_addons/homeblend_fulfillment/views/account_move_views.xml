@@ -5,6 +5,14 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//page[@name='invoice_tab']//field[@name='invoice_line_ids']/list/field[@name='hb_contract_label']" position="after">
+                <field name="hb_delivery_date" string="تاريخ التسليم"
+                       column_invisible="parent.move_type not in ('out_invoice', 'out_refund')"/>
+            </xpath>
+            <xpath expr="//page[@name='invoice_tab']//field[@name='invoice_line_ids']/form//field[@name='hb_contract_label']" position="after">
+                <field name="hb_delivery_date" string="تاريخ التسليم"
+                       invisible="parent.move_type not in ('out_invoice', 'out_refund')"/>
+            </xpath>
             <xpath expr="//page[@name='invoice_tab']" position="after">
                 <page name="hb_delivery" string="تسليم المنتجات"
                       invisible="move_type not in ('out_invoice', 'out_refund') or is_commission_invoice">

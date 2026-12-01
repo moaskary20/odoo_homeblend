@@ -4,7 +4,11 @@ from odoo import api, fields, models
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
-    hb_delivery_date = fields.Date(string="تاريخ التسليم", copy=False)
+    hb_delivery_date = fields.Date(
+        string="تاريخ التسليم",
+        copy=False,
+        default=fields.Date.context_today,
+    )
     hb_delivered = fields.Boolean(string="تم التسليم", copy=False)
 
     def _hb_is_customer_product_line(self):
