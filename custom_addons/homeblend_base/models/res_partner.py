@@ -43,8 +43,8 @@ class ResPartner(models.Model):
         for partner in self:
             if not partner._hb_is_customer_record():
                 continue
-            if not (partner.phone or "").strip() and not (partner.mobile or "").strip():
-                raise ValidationError(_("رقم الهاتف مطلوب عند إنشاء العميل."))
+            if not (partner.mobile or "").strip():
+                raise ValidationError(_("رقم الموبايل مطلوب عند إنشاء العميل."))
             if partner.is_company:
                 continue
             nid = (partner.national_id or "").strip()
@@ -71,14 +71,14 @@ class ResPartner(models.Model):
             for partner in self:
                 if partner.credit_limit_amount:
                     super(ResPartner, partner.sudo()).write({"credit_limit": partner.credit_limit_amount})
-        if any(key in vals for key in ("phone", "mobile", "national_id", "is_company")):
+        if any(key in vals for key in ("phone", "mobile", "national_id", "is_company", "customer_rank")):
             self._hb_check_customer_identity()
         return res
 
     @api.model
     def name_create(self, name):
         if self.env.context.get("res_partner_search_mode") == "customer" or self.env.context.get("default_customer_rank"):
-            raise UserError(_("أنشئ العميل من النموذج مع الرقم القومي ورقم الهاتف."))
+            raise UserError(_("أنشئ العميل من النموذج مع الرقم القومي ورقم الموبايل."))
         return super().name_create(name)
 
 

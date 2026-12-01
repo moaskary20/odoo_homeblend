@@ -48,6 +48,8 @@ class AccountMove(models.Model):
                 continue
             if not move.partner_id or not (move.partner_id.name or "").strip():
                 raise ValidationError(_("لا يمكن إنشاء فاتورة العميل بدون اسم العميل."))
+            if not (move.partner_id.mobile or "").strip():
+                raise ValidationError(_("لا يمكن إصدار فاتورة بدون رقم موبايل العميل."))
 
     def _hb_sync_contract_from_lines(self):
         for move in self:
