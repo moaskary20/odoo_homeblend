@@ -21,12 +21,12 @@
                     <td class="hb-inv-meta-co">
                         <div>
                             <strong>العنوان: </strong>
-                            <t t-if="company.city"><span t-field="company.city"/>، </t>
-                            <span t-field="company.country_id"/>
+                            <t t-if="o.company_id.city"><span t-field="o.company_id.city"/>، </t>
+                            <span t-field="o.company_id.country_id"/>
                         </div>
-                        <div t-if="company.email">
+                        <div t-if="o.company_id.email">
                             <strong>البريد الإلكتروني: </strong>
-                            <span t-field="company.email"/>
+                            <span t-field="o.company_id.email"/>
                         </div>
                     </td>
                 </tr>
