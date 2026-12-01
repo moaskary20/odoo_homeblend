@@ -8,6 +8,8 @@
               action="action_homeblend_tenant_contract" sequence="20"/>
 
     <menuitem id="menu_homeblend_sales" name="المبيعات" parent="menu_homeblend_root" sequence="30"/>
+    <menuitem id="menu_homeblend_customers" name="العملاء" parent="menu_homeblend_sales"
+              action="account.res_partner_action_customer" sequence="4"/>
     <menuitem id="menu_homeblend_products" name="المنتجات" parent="menu_homeblend_sales"
               action="sale.product_template_action" sequence="5"/>
     <menuitem id="menu_homeblend_product_categories" name="فئات المنتجات" parent="menu_homeblend_sales"
