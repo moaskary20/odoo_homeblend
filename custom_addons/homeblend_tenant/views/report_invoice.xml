@@ -1,5 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <template id="hb_party_card">
+        <div class="hb-party-card" dir="rtl">
+            <div class="hb-party-title" t-out="party_title"/>
+            <table class="hb-party-table">
+                <tr t-if="party">
+                    <th>الاسم</th>
+                    <td t-field="party.name"/>
+                </tr>
+                <tr t-if="party and (party.street or party.street2)">
+                    <th>العنوان</th>
+                    <td>
+                        <span t-field="party.street"/>
+                        <t t-if="party.street2"> — <span t-field="party.street2"/></t>
+                    </td>
+                </tr>
+                <tr t-if="party and party.city">
+                    <th>المدينة</th>
+                    <td t-field="party.city"/>
+                </tr>
+                <tr t-if="party and party.state_id">
+                    <th>المحافظة</th>
+                    <td t-field="party.state_id"/>
+                </tr>
+                <tr t-if="party and party.country_id">
+                    <th>الدولة</th>
+                    <td t-field="party.country_id"/>
+                </tr>
+                <tr t-if="party and (party.phone or party.mobile)">
+                    <th>الهاتف</th>
+                    <td t-out="party.phone or party.mobile"/>
+                </tr>
+                <tr t-if="party and party.vat">
+                    <th>الرقم الضريبي</th>
+                    <td t-field="party.vat"/>
+                </tr>
+                <tr t-if="party and 'national_id' in party._fields and party.national_id">
+                    <th>الرقم القومي</th>
+                    <td t-field="party.national_id"/>
+                </tr>
+            </table>
+        </div>
+    </template>
+
+    <template id="external_layout_standard_hb" inherit_id="web.external_layout_standard">
+        <xpath expr="//div[hasclass('header')]" position="attributes">
+            <attribute name="dir">rtl</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('article')]" position="attributes">
+            <attribute name="dir">rtl</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('footer')]" position="attributes">
+            <attribute name="dir">rtl</attribute>
+        </xpath>
+        <xpath expr="//div[@name='company_address']" position="replace">
+            <div class="col-6" name="company_address" dir="rtl">
+                <t t-if="o and o._name == 'account.move' and o.move_type in ('out_invoice', 'out_refund', 'out_receipt')">
+                    <t t-call="homeblend_tenant.hb_party_card">
+                        <t t-set="party" t-value="company.partner_id"/>
+                        <t t-set="party_title">الشركة</t>
+                    </t>
+                </t>
+                <t t-else="">
+                    <ul class="list-unstyled" name="company_address_list">
+                        <li t-if="company.is_company_details_empty">
+                            <span t-field="company.partner_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: true}"/>
+                        </li>
+                        <li t-else="">
+                            <span t-field="company.company_details"/>
+                        </li>
+                    </ul>
+                </t>
+            </div>
+        </xpath>
+        <xpath expr="//h2[@t-out='layout_document_title']" position="attributes">
+            <attribute name="class">hb-doc-title</attribute>
+            <attribute name="dir">rtl</attribute>
+        </xpath>
+    </template>
+
     <template id="report_invoice_document_rtl" inherit_id="account.report_invoice_document">
         <xpath expr="//t[@t-set='o']" position="attributes">
             <attribute name="t-value">o.with_context(lang=o._hb_report_lang() or lang)</attribute>
@@ -9,6 +88,30 @@
         </xpath>
         <xpath expr="//div[hasclass('invoice_main')]" position="attributes">
             <attribute name="dir">rtl</attribute>
+        </xpath>
+        <xpath expr="//div[@name='no_shipping']/t[@t-set='address']" position="replace">
+            <t t-set="address">
+                <t t-call="homeblend_tenant.hb_party_card">
+                    <t t-set="party" t-value="o.partner_id"/>
+                    <t t-set="party_title">العميل</t>
+                </t>
+            </t>
+        </xpath>
+        <xpath expr="//div[@name='address_same_as_shipping']/t[@t-set='address']" position="replace">
+            <t t-set="address">
+                <t t-call="homeblend_tenant.hb_party_card">
+                    <t t-set="party" t-value="o.partner_id"/>
+                    <t t-set="party_title">العميل</t>
+                </t>
+            </t>
+        </xpath>
+        <xpath expr="//div[@name='address_not_same_as_shipping']/t[@t-set='address']" position="replace">
+            <t t-set="address">
+                <t t-call="homeblend_tenant.hb_party_card">
+                    <t t-set="party" t-value="o.partner_id"/>
+                    <t t-set="party_title">العميل</t>
+                </t>
+            </t>
         </xpath>
     </template>
     <template id="report_invoice_homeblend_qr" inherit_id="account.report_invoice_document">

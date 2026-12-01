@@ -96,6 +96,63 @@
     margin-top: 6px;
 }
 
+.header,
+.article,
+.address,
+.o_report_layout_standard,
+.hb-doc-title {
+    direction: rtl;
+    text-align: right;
+    font-family: "Tajawal", "Noto Kufi Arabic", sans-serif !important;
+}
+
+.hb-doc-title {
+    font-weight: 800 !important;
+    color: #3d2b1f;
+    margin: 8px 0 16px;
+}
+
+.hb-party-card {
+    direction: rtl;
+    text-align: right;
+    font-family: "Tajawal", "Noto Kufi Arabic", sans-serif !important;
+}
+
+.hb-party-title {
+    font-weight: 800;
+    font-size: 13px;
+    color: #3d2b1f;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #e6d9c6;
+}
+
+.hb-party-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.hb-party-table th {
+    width: 38%;
+    color: #6b5848;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 8px 2px 0;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.hb-party-table td {
+    font-weight: 500;
+    font-size: 12px;
+    padding: 2px 0;
+    vertical-align: top;
+}
+
+.address {
+    direction: rtl;
+}
+
 address {
     font-style: normal;
     line-height: 1.55;
