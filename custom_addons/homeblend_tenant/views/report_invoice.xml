@@ -44,13 +44,13 @@
     </template>
 
     <template id="external_layout_standard_hb" inherit_id="web.external_layout_standard">
-        <xpath expr="//div[hasclass('header')]" position="attributes">
+        <xpath expr="//div[contains(@t-attf-class, 'header')]" position="attributes">
             <attribute name="dir">rtl</attribute>
         </xpath>
-        <xpath expr="//div[hasclass('article')]" position="attributes">
+        <xpath expr="//div[contains(@t-attf-class, 'article')]" position="attributes">
             <attribute name="dir">rtl</attribute>
         </xpath>
-        <xpath expr="//div[hasclass('footer')]" position="attributes">
+        <xpath expr="//div[contains(@t-attf-class, 'footer')]" position="attributes">
             <attribute name="dir">rtl</attribute>
         </xpath>
         <xpath expr="//div[@name='company_address']" position="replace">
