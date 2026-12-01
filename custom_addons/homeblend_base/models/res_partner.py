@@ -9,6 +9,7 @@ class ResPartner(models.Model):
     commercial_register = fields.Char(string="السجل التجاري")
     tax_id_number = fields.Char(string="الرقم الضريبي")
     national_id = fields.Char(string="الرقم القومي", index=True, copy=False)
+    mobile = fields.Char(string="الموبايل")
     responsible_ids = fields.Many2many(
         "res.partner",
         "homeblend_partner_responsible_rel",
