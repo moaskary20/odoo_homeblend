@@ -27,9 +27,9 @@
                     <th>الدولة</th>
                     <td t-field="party.country_id"/>
                 </tr>
-                <tr t-if="party and party.mobile">
+                <tr t-if="party and (party.mobile or party.phone)">
                     <th>الموبايل</th>
-                    <td t-field="party.mobile"/>
+                    <td t-out="party.mobile or party.phone"/>
                 </tr>
                 <tr t-if="party and party.phone">
                     <th>الهاتف</th>

@@ -9,13 +9,13 @@
                 <field name="customer_rank" invisible="1"/>
             </xpath>
             <xpath expr="//sheet/div[hasclass('mb8')]//field[@name='phone']" position="attributes">
-                <attribute name="placeholder">رقم الهاتف</attribute>
+                <attribute name="placeholder">رقم الموبايل</attribute>
+                <attribute name="required">customer_rank &gt; 0 and not parent_id</attribute>
             </xpath>
             <xpath expr="//sheet/div[hasclass('mb8')]//field[@name='phone']/.." position="after">
                 <div class="d-flex align-items-baseline w-md-50">
                     <i class="fa fa-fw me-1 fa-mobile text-primary" title="Mobile"/>
-                    <field name="mobile" class="w-100" widget="phone" placeholder="رقم الموبايل"
-                           required="customer_rank &gt; 0 and not parent_id"/>
+                    <field name="mobile" class="w-100" widget="phone" placeholder="رقم موبايل إضافي"/>
                 </div>
             </xpath>
             <xpath expr="//field[@name='vat']" position="before">
@@ -100,9 +100,12 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_simple_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="placeholder">رقم الموبايل</attribute>
+                <attribute name="required">customer_rank &gt; 0 and not parent_id</attribute>
+            </xpath>
             <xpath expr="//field[@name='phone']" position="after">
-                <field name="mobile" widget="phone" placeholder="رقم الموبايل"
-                       required="customer_rank &gt; 0 and not parent_id"/>
+                <field name="mobile" widget="phone" placeholder="رقم موبايل إضافي"/>
             </xpath>
         </field>
     </record>

@@ -40,11 +40,24 @@ class ResPartner(models.Model):
             self.env.context.get("default_customer_rank")
         )
 
+    def _hb_contact_mobile(self):
+        self.ensure_one()
+        return ((self.mobile or self.phone or "") or "").strip()
+
+    def _hb_sync_mobile_from_phone(self):
+        for partner in self:
+            if (partner.mobile or "").strip():
+                continue
+            phone = (partner.phone or "").strip()
+            if phone:
+                super(ResPartner, partner).write({"mobile": phone})
+
     def _hb_check_customer_identity(self):
+        self._hb_sync_mobile_from_phone()
         for partner in self:
             if not partner._hb_is_customer_record():
                 continue
-            if not (partner.mobile or "").strip():
+            if not partner._hb_contact_mobile():
                 raise ValidationError(_("رقم الموبايل مطلوب عند إنشاء العميل."))
             if partner.is_company:
                 continue

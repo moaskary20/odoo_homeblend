@@ -49,8 +49,12 @@ class AccountMove(models.Model):
     def _compute_hb_partner_identity(self):
         for move in self:
             partner = move.partner_id
-            move.hb_partner_phone = (partner.mobile or partner.phone or "") if partner else ""
-            move.hb_partner_national_id = (partner.national_id or "") if partner else ""
+            if partner:
+                move.hb_partner_phone = partner._hb_contact_mobile()
+                move.hb_partner_national_id = partner.national_id or ""
+            else:
+                move.hb_partner_phone = ""
+                move.hb_partner_national_id = ""
 
     @api.depends("paper_invoice")
     def _compute_has_paper_invoice(self):
@@ -63,7 +67,7 @@ class AccountMove(models.Model):
                 continue
             if not move.partner_id or not (move.partner_id.name or "").strip():
                 raise ValidationError(_("لا يمكن إنشاء فاتورة العميل بدون اسم العميل."))
-            if not (move.partner_id.mobile or "").strip():
+            if not move.partner_id._hb_contact_mobile():
                 raise ValidationError(_("لا يمكن إصدار فاتورة بدون رقم موبايل العميل."))
 
     def _hb_sync_contract_from_lines(self):
