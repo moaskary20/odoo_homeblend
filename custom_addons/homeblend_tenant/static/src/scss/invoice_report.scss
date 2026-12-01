@@ -106,45 +106,78 @@
 
 .hb-doc-title {
     font-weight: 800 !important;
-    color: #3d2b1f;
-    margin: 8px 0 16px;
+    color: #fff8ef !important;
+    background: #3d2b1f;
+    margin: 12px 0 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 18px !important;
+    line-height: 1.4;
 }
 
 .hb-party-card {
     direction: rtl;
     text-align: right;
     font-family: "Tajawal", "Noto Kufi Arabic", sans-serif !important;
+    background: #fbf8f3;
+    border: 1px solid #e6d9c6;
+    border-right: 5px solid #3d2b1f;
+    border-radius: 8px;
+    padding: 10px 12px 6px;
+    margin: 0 0 12px;
 }
 
 .hb-party-title {
+    display: inline-block;
     font-weight: 800;
-    font-size: 13px;
-    color: #3d2b1f;
-    margin-bottom: 6px;
-    padding-bottom: 4px;
-    border-bottom: 2px solid #e6d9c6;
+    font-size: 11px;
+    letter-spacing: 0;
+    color: #fff8ef;
+    background: #3d2b1f;
+    margin: 0 0 8px;
+    padding: 3px 12px;
+    border: 0;
+    border-radius: 12px;
 }
 
-.hb-party-table {
+.hb-party-body {
     width: 100%;
-    border-collapse: collapse;
 }
 
-.hb-party-table th {
-    width: 38%;
-    color: #6b5848;
+.hb-party-row {
+    display: table;
+    width: 100%;
+    padding: 4px 0;
+    border-bottom: 1px solid #efe6d8;
+}
+
+.hb-party-row:last-child {
+    border-bottom: 0;
+}
+
+.hb-party-row .hb-k {
+    display: table-cell;
+    width: 30%;
+    color: #8a7360;
     font-weight: 700;
     font-size: 11px;
-    padding: 2px 8px 2px 0;
     vertical-align: top;
     white-space: nowrap;
+    padding-left: 8px;
 }
 
-.hb-party-table td {
-    font-weight: 500;
+.hb-party-row .hb-v {
+    display: table-cell;
+    color: #1c1612;
+    font-weight: 600;
     font-size: 12px;
-    padding: 2px 0;
     vertical-align: top;
+}
+
+.header .col-6[name='company_address'],
+.header .address,
+.article .address {
+    max-width: 48%;
 }
 
 .address {

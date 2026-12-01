@@ -3,43 +3,34 @@
     <template id="hb_party_card">
         <div class="hb-party-card" dir="rtl">
             <div class="hb-party-title" t-out="party_title"/>
-            <table class="hb-party-table">
-                <tr t-if="party">
-                    <th>الاسم</th>
-                    <td><span t-field="party.name"/></td>
-                </tr>
-                <tr t-if="party and (party.street or party.street2)">
-                    <th>العنوان</th>
-                    <td>
-                        <span t-field="party.street"/>
-                        <t t-if="party.street2"> — <span t-field="party.street2"/></t>
-                    </td>
-                </tr>
-                <tr t-if="party and party.city">
-                    <th>المدينة</th>
-                    <td><span t-field="party.city"/></td>
-                </tr>
-                <tr t-if="party and party.state_id">
-                    <th>المحافظة</th>
-                    <td><span t-field="party.state_id"/></td>
-                </tr>
-                <tr t-if="party and party.country_id">
-                    <th>الدولة</th>
-                    <td><span t-field="party.country_id"/></td>
-                </tr>
-                <tr t-if="party and (party.mobile or party.phone)">
-                    <th>الموبايل</th>
-                    <td><span t-out="party.mobile or party.phone"/></td>
-                </tr>
-                <tr t-if="party and party.vat">
-                    <th>الرقم الضريبي</th>
-                    <td><span t-field="party.vat"/></td>
-                </tr>
-                <tr t-if="party and party.national_id">
-                    <th>الرقم القومي</th>
-                    <td><span t-field="party.national_id"/></td>
-                </tr>
-            </table>
+            <div class="hb-party-body">
+                <div class="hb-party-row" t-if="party">
+                    <span class="hb-k">الاسم</span>
+                    <span class="hb-v"><span t-field="party.name"/></span>
+                </div>
+                <div class="hb-party-row" t-if="party and (party.street or party.street2 or party.city or party.state_id or party.country_id)">
+                    <span class="hb-k">العنوان</span>
+                    <span class="hb-v">
+                        <t t-if="party.street"><span t-field="party.street"/></t>
+                        <t t-if="party.street2">، <span t-field="party.street2"/></t>
+                        <t t-if="party.city">، <span t-field="party.city"/></t>
+                        <t t-if="party.state_id">، <span t-field="party.state_id"/></t>
+                        <t t-if="party.country_id">، <span t-field="party.country_id"/></t>
+                    </span>
+                </div>
+                <div class="hb-party-row" t-if="party and (party.mobile or party.phone)">
+                    <span class="hb-k">الموبايل</span>
+                    <span class="hb-v"><span t-out="party.mobile or party.phone"/></span>
+                </div>
+                <div class="hb-party-row" t-if="party and party.vat">
+                    <span class="hb-k">الرقم الضريبي</span>
+                    <span class="hb-v"><span t-field="party.vat"/></span>
+                </div>
+                <div class="hb-party-row" t-if="party and party.national_id">
+                    <span class="hb-k">الرقم القومي</span>
+                    <span class="hb-v"><span t-field="party.national_id"/></span>
+                </div>
+            </div>
         </div>
     </template>
 
