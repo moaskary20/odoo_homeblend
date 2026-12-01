@@ -87,12 +87,24 @@ class AccountMove(models.Model):
             move.has_paper_invoice = bool(move.paper_invoice)
 
     def _hb_check_customer_required(self):
+        if self.env.context.get("hb_skip_customer_required"):
+            return
         for move in self:
             if move.move_type not in ("out_invoice", "out_refund", "out_receipt"):
                 continue
+            if (
+                move.is_commission_invoice
+                or move.is_late_fee_invoice
+                or move.hb_bearing_role
+                or move.partner_id.is_tenant
+            ):
+                continue
             if not move.partner_id or not (move.partner_id.name or "").strip():
                 raise ValidationError(_("لا يمكن إنشاء فاتورة العميل بدون اسم العميل."))
-            if not move.partner_id._hb_contact_mobile():
+            partner = move.partner_id
+            if hasattr(partner, "_hb_sync_mobile_from_phone"):
+                partner._hb_sync_mobile_from_phone()
+            if not partner._hb_contact_mobile():
                 raise ValidationError(_("لا يمكن إصدار فاتورة بدون رقم موبايل العميل."))
 
     def _hb_sync_contract_from_lines(self):
@@ -149,7 +161,7 @@ class AccountMove(models.Model):
                 continue
             orig_prices = [(line, line.price_unit) for line in product_lines]
             bearing_partner = commercial.hb_get_bearing_contact()
-            hb_move = move.with_context(hb_skip_bearing_split=True).copy({
+            hb_move = move.with_context(hb_skip_bearing_split=True, hb_skip_customer_required=True).copy({
                 "partner_id": bearing_partner.id,
                 "hb_bearing_role": "homeblend",
                 "hb_bearing_source_id": move.id,
@@ -221,7 +233,7 @@ class AccountMove(models.Model):
                 lambda t: t.company_id == move.company_id
                 and (not t.country_id or t.country_id == move.company_id.account_fiscal_country_id)
             )
-            invoice = self.env["account.move"].sudo().create({
+            invoice = self.env["account.move"].sudo().with_context(hb_skip_customer_required=True).create({
                 "move_type": "out_invoice",
                 "partner_id": move.tenant_id.id,
                 "company_id": move.company_id.id,
