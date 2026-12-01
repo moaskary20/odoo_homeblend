@@ -36,6 +36,21 @@ class AccountMove(models.Model):
         copy=False,
     )
     hb_bearing_source_id = fields.Many2one("account.move", string="فاتورة التحمل المصدر", copy=False)
+    hb_partner_phone = fields.Char(
+        string="الهاتف",
+        compute="_compute_hb_partner_identity",
+    )
+    hb_partner_national_id = fields.Char(
+        string="رقم البطاقة",
+        compute="_compute_hb_partner_identity",
+    )
+
+    @api.depends("partner_id", "partner_id.mobile", "partner_id.phone", "partner_id.national_id")
+    def _compute_hb_partner_identity(self):
+        for move in self:
+            partner = move.partner_id
+            move.hb_partner_phone = (partner.mobile or partner.phone or "") if partner else ""
+            move.hb_partner_national_id = (partner.national_id or "") if partner else ""
 
     @api.depends("paper_invoice")
     def _compute_has_paper_invoice(self):

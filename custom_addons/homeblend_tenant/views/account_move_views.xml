@@ -32,17 +32,28 @@
                 <field name="hb_contract_label" string="التعاقد / الشركة" readonly="1"
                        invisible="parent.move_type not in ('out_invoice', 'out_refund', 'out_receipt')"/>
             </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='analytic_distribution']" position="attributes">
+                <attribute name="column_invisible">parent.move_type in ('out_invoice', 'out_refund', 'out_receipt')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/form//field[@name='analytic_distribution']" position="attributes">
+                <attribute name="invisible">parent.move_type in ('out_invoice', 'out_refund', 'out_receipt')</attribute>
+            </xpath>
             <xpath expr="//field[@name='partner_id'][@widget='res_partner_many2one']" position="attributes">
                 <attribute name="required">move_type in ('out_invoice', 'out_refund', 'out_receipt')</attribute>
                 <attribute name="context">{
                     'res_partner_search_mode': (context.get('default_move_type', 'entry') in ('out_invoice', 'out_refund', 'out_receipt') and 'customer') or (context.get('default_move_type', 'entry') in ('in_invoice', 'in_refund', 'in_receipt') and 'supplier') or False,
                     'show_address': 1,
+                    'hb_show_customer_identity': context.get('default_move_type', 'entry') in ('out_invoice', 'out_refund', 'out_receipt'),
                     'default_is_company': context.get('default_move_type', 'entry') not in ('out_invoice', 'out_refund', 'out_receipt'),
                     'show_vat': True,
                     'default_customer_rank': 1 if context.get('default_move_type') in ('out_invoice', 'out_refund', 'out_receipt') else 0,
                 }</attribute>
             </xpath>
             <xpath expr="//field[@name='partner_id'][@widget='res_partner_many2one']/parent::div" position="after">
+                <field name="hb_partner_phone" string="الهاتف" readonly="1"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or not partner_id"/>
+                <field name="hb_partner_national_id" string="رقم البطاقة" readonly="1"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or not partner_id"/>
                 <field name="is_commission_invoice" invisible="1"/>
                 <field name="commission_amount" invisible="not is_commission_invoice"/>
                 <field name="commission_invoice_id" readonly="1" invisible="not commission_invoice_id"/>

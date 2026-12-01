@@ -76,6 +76,16 @@ class ResPartner(models.Model):
             self._hb_check_customer_identity()
         return res
 
+    @api.depends_context("hb_show_customer_identity")
+    def _compute_display_name(self):
+        super()._compute_display_name()
+        if not self.env.context.get("hb_show_customer_identity"):
+            return
+        for partner in self:
+            extras = [part for part in (partner.mobile or partner.phone, partner.national_id) if part]
+            if extras:
+                partner.display_name = "%s — %s" % (partner.display_name, " | ".join(extras))
+
     @api.model
     def name_create(self, name):
         if self.env.context.get("res_partner_search_mode") == "customer" or self.env.context.get("default_customer_rank"):
