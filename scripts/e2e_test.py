@@ -99,6 +99,7 @@ def main():
             "sale_ok": True,
             "taxes_id": [(6, 0, [])],
         },
+        context={"hb_skip_product_contract": True},
     )
     so_id = execute(
         models, uid, "sale.order", "create",
@@ -169,6 +170,7 @@ def main():
             "company_id": art["id"],
             "taxes_id": [(6, 0, [])],
         },
+        context={"hb_skip_product_contract": True},
     )
     # extra costs are on template; write via product template if needed
     tmpl = execute(models, uid, "product.product", "read", [art_product], fields=["product_tmpl_id"])[0]

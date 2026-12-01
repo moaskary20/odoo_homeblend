@@ -14,6 +14,14 @@
                     </div>
                 </button>
             </xpath>
+            <xpath expr="//group[@name='group_general']/field[@name='type']" position="after">
+                <field name="hb_internal_product" invisible="1"/>
+                <field name="hb_contract_id" string="التعاقد"
+                       options="{'no_create': True}"
+                       required="sale_ok and not hb_internal_product"
+                       invisible="hb_internal_product"
+                       domain="[('state', 'in', ('draft', 'active'))]"/>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="الباركود" name="hb_barcode">
                     <group>
@@ -36,6 +44,17 @@
                         </group>
                     </group>
                 </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_product_template_list_hb_contract" model="ir.ui.view">
+        <field name="name">product.template.list.hb.contract</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="hb_contract_id" optional="show" string="التعاقد"/>
             </xpath>
         </field>
     </record>

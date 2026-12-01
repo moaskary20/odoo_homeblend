@@ -16,6 +16,7 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="default_code">HB-COMMISSION</field>
+        <field name="hb_internal_product" eval="True"/>
     </record>
     <record id="product_late_fee" model="product.template">
         <field name="name">غرامة تأخير</field>
@@ -25,6 +26,7 @@
         <field name="purchase_ok" eval="False"/>
         <field name="invoice_policy">order</field>
         <field name="default_code">HB-LATE-FEE</field>
+        <field name="hb_internal_product" eval="True"/>
     </record>
     <record id="ir_cron_tenant_contracts" model="ir.cron">
         <field name="name">Home Blend: انتهاء العقود والتنبيه</field>

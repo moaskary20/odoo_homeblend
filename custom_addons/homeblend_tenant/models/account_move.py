@@ -42,7 +42,30 @@ class AccountMove(models.Model):
         for move in self:
             move.has_paper_invoice = bool(move.paper_invoice)
 
+    def _hb_sync_contract_from_lines(self):
+        for move in self:
+            if (
+                move.move_type not in ("out_invoice", "out_refund")
+                or move.is_commission_invoice
+                or move.is_late_fee_invoice
+            ):
+                continue
+            contracts = move.invoice_line_ids.filtered(
+                lambda line: line.display_type == "product" and line.product_id.hb_contract_id
+            ).mapped("product_id.hb_contract_id")
+            if not contracts:
+                continue
+            contract = contracts[:1]
+            vals = {}
+            if move.homeblend_contract_id != contract:
+                vals["homeblend_contract_id"] = contract.id
+            if move.tenant_id != contract.tenant_id:
+                vals["tenant_id"] = contract.tenant_id.id
+            if vals:
+                move.with_context(hb_skip_contract_sync=True).write(vals)
+
     def _post(self, soft=True):
+        self.filtered(lambda m: m.state == "draft")._hb_sync_contract_from_lines()
         # تقسيم التحمل قبل الترحيل إن كانت الفاتورة ما زالت مسودة المصدر
         self.filtered(lambda m: m.state == "draft")._hb_split_bearing_invoice()
         posted = super()._post(soft=soft)
@@ -338,6 +361,8 @@ class AccountMove(models.Model):
             product = Product.search([("barcode", "ilike", value)], limit=1)
         if not product:
             raise UserError(_("لا يوجد صنف بهذا الباركود: %s") % value)
+        if not product.hb_internal_product and not product.hb_contract_id:
+            raise UserError(_("الصنف %s غير مربوط بتعاقد.") % product.display_name)
         line = self.invoice_line_ids.filtered(
             lambda l: l.product_id == product and l.display_type == "product"
         )[:1]
@@ -350,3 +375,27 @@ class AccountMove(models.Model):
             "quantity": 1,
             "display_type": "product",
         })
+
+
+class AccountMoveLine(models.Model):
+    _inherit = "account.move.line"
+
+    hb_contract_id = fields.Many2one(
+        related="product_id.hb_contract_id",
+        store=True,
+        string="التعاقد",
+    )
+    hb_contract_label = fields.Char(
+        string="التعاقد / الشركة",
+        compute="_compute_hb_contract_label",
+        store=True,
+    )
+
+    @api.depends("product_id", "hb_contract_id", "hb_contract_id.name", "hb_contract_id.tenant_id", "hb_contract_id.tenant_id.name")
+    def _compute_hb_contract_label(self):
+        for line in self:
+            contract = line.hb_contract_id
+            if not contract:
+                line.hb_contract_label = ""
+            else:
+                line.hb_contract_label = contract.tenant_id.display_name or contract.name or ""

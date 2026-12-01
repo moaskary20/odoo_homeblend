@@ -60,6 +60,7 @@ class HomeblendTenantContract(models.Model):
     commission_invoice_ids = fields.One2many("account.move", "homeblend_contract_id", string="فواتير العمولة")
     renewed_from_id = fields.Many2one("homeblend.tenant.contract", string="مجدَّد من", copy=False)
     expiring_soon = fields.Boolean(string="ينتهي قريباً", compute="_compute_expiring_soon", store=True)
+    product_tmpl_ids = fields.One2many("product.template", "hb_contract_id", string="منتجات التعاقد")
 
     @api.model_create_multi
     def create(self, vals_list):

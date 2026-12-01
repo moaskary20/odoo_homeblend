@@ -19,9 +19,22 @@
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="attributes">
                 <attribute name="options">{'can_scan_barcode': True}</attribute>
+                <attribute name="domain">
+                    context.get('default_move_type') in ('out_invoice', 'out_refund', 'out_receipt')
+                    and [('sale_ok', '=', True), ('hb_internal_product', '=', False), ('hb_contract_id', '!=', False)]
+                    or [('purchase_ok', '=', True)]
+                </attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="after">
+                <field name="hb_contract_label" string="التعاقد / الشركة" optional="show" readonly="1"
+                       column_invisible="parent.move_type not in ('out_invoice', 'out_refund', 'out_receipt')"/>
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/form//field[@name='product_id']" position="attributes">
                 <attribute name="widget">many2one_barcode</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/form//field[@name='product_id']" position="after">
+                <field name="hb_contract_label" string="التعاقد / الشركة" readonly="1"
+                       invisible="parent.move_type not in ('out_invoice', 'out_refund', 'out_receipt')"/>
             </xpath>
             <xpath expr="//field[@name='partner_id'][@widget='res_partner_many2one']" position="attributes">
                 <attribute name="context">{
@@ -33,7 +46,6 @@
                 }</attribute>
             </xpath>
             <xpath expr="//field[@name='partner_id'][@widget='res_partner_many2one']/parent::div" position="after">
-                <field name="tenant_id" string="المستأجر"/>
                 <field name="is_commission_invoice" invisible="1"/>
                 <field name="commission_amount" invisible="not is_commission_invoice"/>
                 <field name="commission_invoice_id" readonly="1" invisible="not commission_invoice_id"/>

@@ -2,7 +2,7 @@ import base64
 import re
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 
 def _ean13_check_digit(twelve):
@@ -19,6 +19,47 @@ class ProductTemplate(models.Model):
         copy=False,
     )
     hb_barcode_image_filename = fields.Char(string="اسم ملف الباركود", copy=False)
+    hb_contract_id = fields.Many2one(
+        "homeblend.tenant.contract",
+        string="التعاقد",
+        index=True,
+        ondelete="restrict",
+        help="كل منتج بيع يجب أن يتبع تعاقد مستأجر.",
+    )
+    hb_internal_product = fields.Boolean(
+        string="منتج داخلي",
+        default=False,
+        help="منتجات العمولة والغرامة لا ترتبط بتعاقد.",
+    )
+
+    def _hb_requires_contract(self):
+        self.ensure_one()
+        if self.env.context.get("hb_skip_product_contract") or self.env.context.get("install_mode"):
+            return False
+        if self.hb_internal_product:
+            return False
+        if (self.default_code or "") in ("HB-COMMISSION", "HB-LATE-FEE"):
+            return False
+        return bool(self.sale_ok)
+
+    def _hb_check_contract(self):
+        for tmpl in self:
+            if not tmpl._hb_requires_contract():
+                continue
+            if not tmpl.hb_contract_id:
+                raise ValidationError(_("لا يمكن إنشاء أو حفظ منتج بيع بدون ربطه بتعاقد."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._hb_check_contract()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if any(key in vals for key in ("hb_contract_id", "sale_ok", "hb_internal_product", "default_code")):
+            self._hb_check_contract()
+        return res
 
     def _hb_barcode_value(self):
         self.ensure_one()
@@ -113,6 +154,17 @@ class ProductTemplate(models.Model):
             done += len(products[index:index + batch_size])
             self.env.cr.commit()
         return done
+
+
+class ProductProduct(models.Model):
+    _inherit = "product.product"
+
+    hb_contract_id = fields.Many2one(
+        related="product_tmpl_id.hb_contract_id",
+        store=True,
+        index=True,
+    )
+    hb_internal_product = fields.Boolean(related="product_tmpl_id.hb_internal_product", store=True)
 
 
 class HomeblendProductBarcodeWizard(models.TransientModel):
