@@ -321,17 +321,19 @@ class AccountMove(models.Model):
             self._sync_paper_invoice_document()
         return res
 
-    def _hb_pos_invoice_lang(self):
-        """POS invoices print in Arabic so the PDF is right to left."""
+    def _hb_report_lang(self):
+        """طباعة ومعاينة فاتورة العميل بالعربية ومن اليمين لليسار."""
         self.ensure_one()
-        partner_lang = self.partner_id.lang
-        if self.move_type not in ("out_invoice", "out_refund"):
-            return partner_lang
-        if not self.env["res.lang"]._get_code("ar_001"):
-            return partner_lang
-        if self.env["pos.order"].sudo().search([("account_move", "=", self.id)], limit=1):
+        Lang = self.env["res.lang"]
+        if self.move_type in ("out_invoice", "out_refund", "out_receipt") and Lang._get_code("ar_001"):
             return "ar_001"
-        return partner_lang
+        partner_lang = self.partner_id.lang
+        if partner_lang and Lang._get_data(code=partner_lang).direction == "rtl":
+            return partner_lang
+        return partner_lang or self.env.user.lang
+
+    def _hb_pos_invoice_lang(self):
+        return self._hb_report_lang()
 
     def on_barcode_scanned(self, barcode):
         if self.move_type in ("out_invoice", "out_refund", "out_receipt"):
