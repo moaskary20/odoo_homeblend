@@ -198,11 +198,12 @@
 .hb-invoice-doc #total tr.o_total td,
 .hb-invoice-doc #total .o_total td,
 .hb-invoice-doc tr.o_total td {
-    background: #3d2b1f !important;
-    color: #fff8ef !important;
+    background: #f3f3f3 !important;
+    color: #111 !important;
     font-weight: 800 !important;
     font-size: 15px !important;
     padding: 8px 14px !important;
+    border: 1px solid #d8d8d8 !important;
 }
 
 .hb-invoice-doc [name="payment_communication"],
