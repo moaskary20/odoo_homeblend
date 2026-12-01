@@ -32,12 +32,12 @@
                     'default_customer_rank': 1 if context.get('default_move_type') in ('out_invoice', 'out_refund', 'out_receipt') else 0,
                 }</attribute>
             </xpath>
-            <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="tenant_id"/>
+            <xpath expr="//field[@name='partner_id'][@widget='res_partner_many2one']/parent::div" position="after">
+                <field name="tenant_id" string="المستأجر"/>
                 <field name="is_commission_invoice" invisible="1"/>
                 <field name="commission_amount" invisible="not is_commission_invoice"/>
-                <field name="commission_invoice_id" readonly="1"/>
-                <field name="homeblend_qr_payload" invisible="state != 'posted'" widget="CopyClipboardChar"/>
+                <field name="commission_invoice_id" readonly="1" invisible="not commission_invoice_id"/>
+                <field name="homeblend_qr_payload" string="QR الفاتورة" invisible="state != 'posted'" widget="CopyClipboardChar"/>
                 <field name="hb_bearing_role" invisible="not hb_bearing_role" readonly="1"/>
                 <field name="hb_bearing_source_id" invisible="not hb_bearing_source_id" readonly="1"/>
             </xpath>
