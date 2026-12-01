@@ -135,8 +135,8 @@
                 <span t-if="'hb_delivery_date' in line._fields and line.hb_delivery_date" t-field="line.hb_delivery_date"/>
             </td>
         </xpath>
-        <xpath expr="//p[@name='payment_communication']" position="replace">
-            <p name="payment_communication" t-if="False"/>
+        <xpath expr="//p[@name='payment_communication']" position="attributes">
+            <attribute name="t-if">False</attribute>
         </xpath>
     </template>
     <template id="report_invoice_homeblend_qr" inherit_id="account.report_invoice_document">
