@@ -118,17 +118,29 @@
             <attribute name="t-value">False if o.move_type in ('out_invoice', 'out_refund', 'out_receipt') else any(l.discount for l in lines_to_report)</attribute>
         </xpath>
         <xpath expr="//div[@id='total']//t[@t-call='account.document_tax_totals']" position="after">
-            <tr t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt') and o.hb_print_discount_amount" class="hb-print-discount">
-                <td>
-                    <span>الخصم</span>
-                    <t t-if="o.hb_discount_mode == 'percent'">
-                        (<span t-field="o.hb_discount_percent"/>%)
-                    </t>
-                </td>
-                <td class="text-end">
-                    <span t-field="o.hb_print_discount_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
-                </td>
-            </tr>
+            <t t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt') and o.hb_print_discount_amount">
+                <tr class="hb-print-discount">
+                    <td>
+                        <span>الخصم</span>
+                        <t t-if="o.hb_discount_mode == 'percent'">
+                            (<span t-field="o.hb_discount_percent"/>%)
+                        </t>
+                    </td>
+                    <td class="text-end">
+                        <span t-field="o.hb_print_discount_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                    </td>
+                </tr>
+                <tr class="o_total hb-print-net">
+                    <td>
+                        <strong>الإجمالي بعد الخصم</strong>
+                    </td>
+                    <td class="text-end">
+                        <strong>
+                            <span t-field="o.hb_print_net_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                        </strong>
+                    </td>
+                </tr>
+            </t>
         </xpath>
         <xpath expr="//table[@name='invoice_line_table']" position="before">
             <t t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt')">

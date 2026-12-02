@@ -12,17 +12,29 @@
             <attribute name="t-value">False</attribute>
         </xpath>
         <xpath expr="//t[@t-call='sale.document_tax_totals']" position="after">
-            <tr t-if="doc.hb_print_discount_amount" class="hb-print-discount">
-                <td>
-                    <span>الخصم</span>
-                    <t t-if="doc.hb_discount_mode == 'percent'">
-                        (<span t-field="doc.hb_discount_percent"/>%)
-                    </t>
-                </td>
-                <td class="text-end">
-                    <span t-field="doc.hb_print_discount_amount" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
-                </td>
-            </tr>
+            <t t-if="doc.hb_print_discount_amount">
+                <tr class="hb-print-discount">
+                    <td>
+                        <span>الخصم</span>
+                        <t t-if="doc.hb_discount_mode == 'percent'">
+                            (<span t-field="doc.hb_discount_percent"/>%)
+                        </t>
+                    </td>
+                    <td class="text-end">
+                        <span t-field="doc.hb_print_discount_amount" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                    </td>
+                </tr>
+                <tr class="o_total hb-print-net">
+                    <td>
+                        <strong>الإجمالي بعد الخصم</strong>
+                    </td>
+                    <td class="text-end">
+                        <strong>
+                            <span t-field="doc.hb_print_net_amount" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                        </strong>
+                    </td>
+                </tr>
+            </t>
         </xpath>
     </template>
 

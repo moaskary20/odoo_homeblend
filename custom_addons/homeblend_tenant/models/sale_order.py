@@ -71,6 +71,11 @@ class SaleOrder(models.Model):
         compute="_compute_hb_print_discount_amount",
         currency_field="currency_id",
     )
+    hb_print_net_amount = fields.Monetary(
+        string="الإجمالي بعد الخصم",
+        compute="_compute_hb_print_discount_amount",
+        currency_field="currency_id",
+    )
 
     def _hb_discount_line_values(self):
         self.ensure_one()
@@ -93,6 +98,7 @@ class SaleOrder(models.Model):
         "order_line.price_unit",
         "order_line.product_uom_qty",
         "amount_untaxed",
+        "amount_total",
         "hb_discount_mode",
         "hb_discount_percent",
         "hb_discount_fixed",
@@ -102,6 +108,7 @@ class SaleOrder(models.Model):
             disc = order._hb_discount_total_amount()
             order.hb_print_discount_amount = disc
             order.hb_print_gross_amount = (order.amount_untaxed or 0.0) + disc
+            order.hb_print_net_amount = order.amount_total or 0.0
 
     def action_confirm(self):
         self._hb_check_discount_pending()

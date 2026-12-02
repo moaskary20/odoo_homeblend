@@ -58,6 +58,11 @@ class AccountMove(models.Model):
         compute="_compute_hb_print_discount_amount",
         currency_field="currency_id",
     )
+    hb_print_net_amount = fields.Monetary(
+        string="الإجمالي بعد الخصم",
+        compute="_compute_hb_print_discount_amount",
+        currency_field="currency_id",
+    )
 
     @api.depends(
         "partner_id",
@@ -98,6 +103,7 @@ class AccountMove(models.Model):
         "invoice_line_ids.quantity",
         "invoice_line_ids.display_type",
         "amount_untaxed",
+        "amount_total",
         "hb_discount_mode",
         "hb_discount_percent",
         "hb_discount_fixed",
@@ -108,9 +114,11 @@ class AccountMove(models.Model):
                 disc = move._hb_discount_total_amount()
                 move.hb_print_discount_amount = disc
                 move.hb_print_gross_amount = (move.amount_untaxed or 0.0) + disc
+                move.hb_print_net_amount = move.amount_total or 0.0
             else:
                 move.hb_print_discount_amount = 0.0
                 move.hb_print_gross_amount = 0.0
+                move.hb_print_net_amount = 0.0
 
     @api.depends("paper_invoice")
     def _compute_has_paper_invoice(self):
