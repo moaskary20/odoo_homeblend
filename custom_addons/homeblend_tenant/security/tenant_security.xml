@@ -33,7 +33,7 @@
         <field name="name">فواتير Home Blend: فواتيره فقط</field>
         <field name="model_id" ref="account.model_account_move"/>
         <field name="groups" eval="[(4, ref('homeblend_base.group_homeblend_sales'))]"/>
-        <field name="domain_force">['|', '|', ('move_type', 'not in', ('out_invoice', 'out_refund', 'out_receipt')), ('invoice_user_id', '=', user.id), ('invoice_user_id', '=', False)]</field>
+        <field name="domain_force">[('move_type', 'in', ('out_invoice', 'out_refund', 'out_receipt')), '|', ('invoice_user_id', '=', user.id), ('invoice_user_id', '=', False)]</field>
     </record>
     <record id="account_move_hb_manager_all_rule" model="ir.rule">
         <field name="name">فواتير Home Blend: المدير يرى الكل</field>

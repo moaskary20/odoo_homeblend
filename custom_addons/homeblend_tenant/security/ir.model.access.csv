@@ -7,3 +7,5 @@ access_homeblend_sale_discount_right_user,homeblend.sale.discount.right.user,mod
 access_homeblend_sale_discount_right_sale_mgr,homeblend.sale.discount.right.sale.mgr,model_homeblend_sale_discount_right,sales_team.group_sale_manager,1,1,1,1
 access_homeblend_sale_discount_right_hb_mgr,homeblend.sale.discount.right.hb.mgr,model_homeblend_sale_discount_right,homeblend_base.group_homeblend_manager,1,1,1,1
 access_homeblend_discount_approval_wizard,homeblend.discount.approval.wizard.user,model_homeblend_discount_approval_wizard,base.group_user,1,1,1,1
+access_account_move_hb_sales,account.move.hb.sales,account.model_account_move,homeblend_base.group_homeblend_sales,1,1,1,0
+access_account_move_line_hb_sales,account.move.line.hb.sales,account.model_account_move_line,homeblend_base.group_homeblend_sales,1,1,1,0
