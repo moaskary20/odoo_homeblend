@@ -53,6 +53,11 @@ class AccountMove(models.Model):
         compute="_compute_hb_print_discount_amount",
         currency_field="currency_id",
     )
+    hb_print_gross_amount = fields.Monetary(
+        string="الإجمالي قبل الخصم",
+        compute="_compute_hb_print_discount_amount",
+        currency_field="currency_id",
+    )
 
     @api.depends(
         "partner_id",
@@ -92,13 +97,20 @@ class AccountMove(models.Model):
         "invoice_line_ids.price_unit",
         "invoice_line_ids.quantity",
         "invoice_line_ids.display_type",
+        "amount_untaxed",
+        "hb_discount_mode",
+        "hb_discount_percent",
+        "hb_discount_fixed",
     )
     def _compute_hb_print_discount_amount(self):
         for move in self:
             if move.move_type in ("out_invoice", "out_refund", "out_receipt"):
-                move.hb_print_discount_amount = move._hb_discount_total_amount()
+                disc = move._hb_discount_total_amount()
+                move.hb_print_discount_amount = disc
+                move.hb_print_gross_amount = (move.amount_untaxed or 0.0) + disc
             else:
                 move.hb_print_discount_amount = 0.0
+                move.hb_print_gross_amount = 0.0
 
     @api.depends("paper_invoice")
     def _compute_has_paper_invoice(self):
@@ -163,6 +175,14 @@ class AccountMove(models.Model):
             for line in self.invoice_line_ids
             if line.display_type == "product"
         ]
+
+    def _hb_product_line_records(self):
+        self.ensure_one()
+        return self.invoice_line_ids.filtered(lambda line: line.display_type == "product")
+
+    def _hb_can_edit_global_discount(self):
+        self.ensure_one()
+        return self.state == "draft"
 
     def _post(self, soft=True):
         customer = self.filtered(lambda m: m.move_type in ("out_invoice", "out_refund", "out_receipt"))
@@ -400,6 +420,7 @@ class AccountMove(models.Model):
     def create(self, vals_list):
         moves = super().create(vals_list)
         moves.filtered(lambda move: move.invoice_line_ids)._hb_check_customer_required()
+        moves._hb_apply_global_discount()
         moves._hb_check_discount_limits()
         for move in moves:
             if move.move_type == "out_invoice" and not move.tenant_id and move.invoice_origin:
@@ -411,10 +432,19 @@ class AccountMove(models.Model):
         return moves
 
     def write(self, vals):
+        if self.env.context.get("hb_applying_global_discount"):
+            return super().write(vals)
         res = super().write(vals)
         if "partner_id" in vals or "move_type" in vals:
             self._hb_check_customer_required()
-        if "invoice_line_ids" in vals or "hb_discount_approval_state" in vals:
+        if any(key in vals for key in (
+            "invoice_line_ids", "hb_discount_mode", "hb_discount_percent", "hb_discount_fixed",
+        )):
+            self._hb_apply_global_discount()
+        if any(key in vals for key in (
+            "invoice_line_ids", "hb_discount_approval_state", "hb_discount_mode",
+            "hb_discount_percent", "hb_discount_fixed",
+        )):
             self._hb_check_discount_limits()
         if "paper_invoice" in vals or "paper_invoice_filename" in vals:
             self._sync_paper_invoice_document()
@@ -513,16 +543,23 @@ class AccountMoveLine(models.Model):
                 line.hb_contract_label = contract.tenant_id.display_name or contract.name or ""
 
     def write(self, vals):
-        if "discount" in vals:
+        if "discount" in vals and not self.env.context.get("hb_applying_global_discount"):
             self.mapped("move_id")._hb_assert_can_edit_discount()
         res = super().write(vals)
-        if "discount" in vals:
+        if self.env.context.get("hb_applying_global_discount"):
+            return res
+        if any(key in vals for key in ("discount", "price_unit", "quantity")):
+            self.mapped("move_id")._hb_apply_global_discount()
             self.mapped("move_id")._hb_check_discount_limits()
         return res
 
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
-        if any(vals.get("discount") for vals in vals_list):
-            lines.mapped("move_id")._hb_check_discount_limits()
+        if not self.env.context.get("hb_applying_global_discount"):
+            moves = lines.mapped("move_id").filtered(
+                lambda move: move.hb_discount_percent or move.hb_discount_fixed
+            )
+            moves._hb_apply_global_discount()
+            moves._hb_check_discount_limits()
         return lines

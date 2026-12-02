@@ -115,25 +115,22 @@
             <attribute name="t-if">o.move_type not in ('out_invoice', 'out_refund', 'out_receipt') and (o.invoice_date or (o.invoice_date_due and o.move_type == 'out_invoice' and o.state == 'posted') or o.delivery_date or o.invoice_origin or o.partner_id.ref or o.ref or o.invoice_incoterm_id)</attribute>
         </xpath>
         <xpath expr="//t[@t-set='display_discount']" position="attributes">
-            <attribute name="t-value">o.move_type in ('out_invoice', 'out_refund', 'out_receipt') or any(l.discount for l in lines_to_report)</attribute>
-        </xpath>
-        <xpath expr="//th[@name='th_discount']" position="attributes">
-            <attribute name="t-attf-class">text-end</attribute>
-        </xpath>
-        <xpath expr="//th[@name='th_discount']/span" position="replace">
-            <span t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt')">خصم %</span>
-            <span t-else="">Disc.%</span>
-        </xpath>
-        <xpath expr="//td[@name='td_discount']" position="attributes">
-            <attribute name="t-attf-class">text-end</attribute>
-        </xpath>
-        <xpath expr="//td[@name='td_discount']/span" position="replace">
-            <span class="text-nowrap" t-field="line.discount"/>
-            <span t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt')">%</span>
+            <attribute name="t-value">False if o.move_type in ('out_invoice', 'out_refund', 'out_receipt') else any(l.discount for l in lines_to_report)</attribute>
         </xpath>
         <xpath expr="//div[@id='total']//t[@t-call='account.document_tax_totals']" position="before">
             <tr t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt') and o.hb_print_discount_amount">
-                <td><span>الخصم</span></td>
+                <td><span>الإجمالي قبل الخصم</span></td>
+                <td class="text-end">
+                    <span t-field="o.hb_print_gross_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                </td>
+            </tr>
+            <tr t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt') and o.hb_print_discount_amount">
+                <td>
+                    <span>الخصم</span>
+                    <t t-if="o.hb_discount_mode == 'percent'">
+                        (<span t-field="o.hb_discount_percent"/>%)
+                    </t>
+                </td>
                 <td class="text-end">
                     <span t-field="o.hb_print_discount_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
                 </td>

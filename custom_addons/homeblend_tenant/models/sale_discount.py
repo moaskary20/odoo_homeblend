@@ -95,6 +95,16 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
     hb_discount_approver_id = fields.Many2one("res.users", string="مدير الخصم", copy=False)
     hb_discount_activity_id = fields.Many2one("mail.activity", string="نشاط موافقة الخصم", copy=False)
     hb_is_discount_approver = fields.Boolean(compute="_compute_hb_is_discount_approver")
+    hb_discount_mode = fields.Selection(
+        [
+            ("percent", "نسبة على الإجمالي"),
+            ("amount", "مبلغ على الإجمالي"),
+        ],
+        string="نوع الخصم",
+        default="percent",
+    )
+    hb_discount_percent = fields.Float(string="خصم % على الإجمالي")
+    hb_discount_fixed = fields.Float(string="خصم مبلغ على الإجمالي")
 
     @api.depends("hb_discount_approver_id")
     def _compute_hb_is_discount_approver(self):
@@ -111,21 +121,68 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
         self.ensure_one()
         return []
 
+    def _hb_product_line_records(self):
+        self.ensure_one()
+        return self.env["sale.order.line"]
+
+    def _hb_can_edit_global_discount(self):
+        return True
+
+    def _hb_gross_amount(self):
+        self.ensure_one()
+        return sum((price or 0.0) * (qty or 0.0) for _disc, price, qty in self._hb_discount_line_values())
+
     def _hb_discount_total_amount(self):
         self.ensure_one()
-        total = 0.0
-        for discount, price_unit, qty in self._hb_discount_line_values():
-            total += (price_unit or 0.0) * (qty or 0.0) * ((discount or 0.0) / 100.0)
-        return total
+        if self.hb_discount_mode == "amount":
+            return self.hb_discount_fixed or 0.0
+        gross = self._hb_gross_amount()
+        return gross * ((self.hb_discount_percent or 0.0) / 100.0)
 
     def _hb_max_line_percent(self):
         self.ensure_one()
-        percents = [d or 0.0 for d, _p, _q in self._hb_discount_line_values()]
-        return max(percents) if percents else 0.0
+        return self.hb_discount_percent or 0.0
 
     def _hb_has_any_discount(self):
         self.ensure_one()
-        return self._hb_max_line_percent() > 0.0 or self._hb_discount_total_amount() > 0.0
+        return (self.hb_discount_percent or 0.0) > 0.0 or (self.hb_discount_fixed or 0.0) > 0.0
+
+    def _hb_apply_global_discount(self):
+        if self.env.context.get("hb_applying_global_discount"):
+            return
+        for rec in self:
+            if not rec._hb_discount_applies() or not rec._hb_can_edit_global_discount():
+                continue
+            lines = rec._hb_product_line_records()
+            if not lines:
+                continue
+            rec._hb_assert_can_edit_discount()
+            gross = rec._hb_gross_amount()
+            if rec.hb_discount_mode == "amount":
+                amount = rec.hb_discount_fixed or 0.0
+                if amount < 0:
+                    raise UserError(_("مبلغ الخصم لا يمكن أن يكون سالباً."))
+                if gross and amount > gross + 1e-6:
+                    raise UserError(_("مبلغ الخصم أكبر من إجمالي الفاتورة."))
+                percent = (amount / gross * 100.0) if gross else 0.0
+            else:
+                percent = rec.hb_discount_percent or 0.0
+                if percent < 0 or percent > 100:
+                    raise UserError(_("نسبة الخصم يجب أن تكون بين 0 و 100."))
+                amount = gross * percent / 100.0
+            rec.with_context(hb_applying_global_discount=True).write({
+                "hb_discount_percent": percent,
+                "hb_discount_fixed": amount,
+            })
+            lines.with_context(
+                hb_applying_global_discount=True,
+                hb_skip_discount_check=True,
+                check_move_validity=False,
+            ).write({"discount": percent})
+
+    @api.onchange("hb_discount_mode", "hb_discount_percent", "hb_discount_fixed")
+    def _onchange_hb_global_discount(self):
+        self._hb_apply_global_discount()
 
     def _hb_check_discount_pending(self):
         for rec in self:

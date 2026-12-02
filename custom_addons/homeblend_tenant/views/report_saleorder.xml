@@ -8,12 +8,27 @@
         <xpath expr="//div[hasclass('page')]" position="attributes">
             <attribute name="dir">rtl</attribute>
         </xpath>
-        <xpath expr="//th[@name='th_discount']/span" position="replace">
-            <span>خصم %</span>
+        <xpath expr="//t[@t-set='display_discount']" position="attributes">
+            <attribute name="t-value">False</attribute>
         </xpath>
-        <xpath expr="//td[@name='td_product_discount']//span[@t-field='line.discount']" position="replace">
-            <span t-if="line.discount > 0" t-field="line.discount"/>
-            <span t-if="line.discount > 0">%</span>
+        <xpath expr="//t[@t-call='sale.document_tax_totals']" position="before">
+            <tr t-if="doc.hb_print_discount_amount">
+                <td><span>الإجمالي قبل الخصم</span></td>
+                <td class="text-end">
+                    <span t-field="doc.hb_print_gross_amount" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                </td>
+            </tr>
+            <tr t-if="doc.hb_print_discount_amount">
+                <td>
+                    <span>الخصم</span>
+                    <t t-if="doc.hb_discount_mode == 'percent'">
+                        (<span t-field="doc.hb_discount_percent"/>%)
+                    </t>
+                </td>
+                <td class="text-end">
+                    <span t-field="doc.hb_print_discount_amount" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                </td>
+            </tr>
         </xpath>
     </template>
 

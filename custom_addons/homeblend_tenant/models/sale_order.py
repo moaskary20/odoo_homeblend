@@ -57,8 +57,20 @@ class SaleOrder(models.Model):
             term = order.tenant_contract_id.payment_term_id
             if term and not order.payment_term_id:
                 order.payment_term_id = term
+        orders._hb_apply_global_discount()
         orders._hb_check_discount_limits()
         return orders
+
+    hb_print_discount_amount = fields.Monetary(
+        string="الخصم",
+        compute="_compute_hb_print_discount_amount",
+        currency_field="currency_id",
+    )
+    hb_print_gross_amount = fields.Monetary(
+        string="الإجمالي قبل الخصم",
+        compute="_compute_hb_print_discount_amount",
+        currency_field="currency_id",
+    )
 
     def _hb_discount_line_values(self):
         self.ensure_one()
@@ -68,14 +80,46 @@ class SaleOrder(models.Model):
             if not line.display_type
         ]
 
+    def _hb_product_line_records(self):
+        self.ensure_one()
+        return self.order_line.filtered(lambda line: not line.display_type)
+
+    def _hb_can_edit_global_discount(self):
+        self.ensure_one()
+        return self.state in ("draft", "sent")
+
+    @api.depends(
+        "order_line.discount",
+        "order_line.price_unit",
+        "order_line.product_uom_qty",
+        "amount_untaxed",
+        "hb_discount_mode",
+        "hb_discount_percent",
+        "hb_discount_fixed",
+    )
+    def _compute_hb_print_discount_amount(self):
+        for order in self:
+            disc = order._hb_discount_total_amount()
+            order.hb_print_discount_amount = disc
+            order.hb_print_gross_amount = (order.amount_untaxed or 0.0) + disc
+
     def action_confirm(self):
         self._hb_check_discount_pending()
         self._hb_check_discount_limits()
         return super().action_confirm()
 
     def write(self, vals):
+        if self.env.context.get("hb_applying_global_discount"):
+            return super().write(vals)
         res = super().write(vals)
-        if any(key in vals for key in ("order_line", "hb_discount_approval_state")):
+        if any(key in vals for key in (
+            "order_line", "hb_discount_mode", "hb_discount_percent", "hb_discount_fixed",
+        )):
+            self._hb_apply_global_discount()
+        if any(key in vals for key in (
+            "order_line", "hb_discount_approval_state", "hb_discount_mode",
+            "hb_discount_percent", "hb_discount_fixed",
+        )):
             self._hb_check_discount_limits()
         return res
 
@@ -83,6 +127,9 @@ class SaleOrder(models.Model):
         vals = super()._prepare_invoice()
         vals["tenant_id"] = self.tenant_id.id
         vals["homeblend_contract_id"] = self.tenant_contract_id.id
+        vals["hb_discount_mode"] = self.hb_discount_mode
+        vals["hb_discount_percent"] = self.hb_discount_percent
+        vals["hb_discount_fixed"] = self.hb_discount_fixed
         return vals
 
     def _create_invoices(self, grouped=False, final=False, date=None):
@@ -132,16 +179,23 @@ class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
     def write(self, vals):
-        if "discount" in vals:
+        if "discount" in vals and not self.env.context.get("hb_applying_global_discount"):
             self.mapped("order_id")._hb_assert_can_edit_discount()
         res = super().write(vals)
-        if "discount" in vals:
+        if self.env.context.get("hb_applying_global_discount"):
+            return res
+        if any(key in vals for key in ("discount", "price_unit", "product_uom_qty")):
+            self.mapped("order_id")._hb_apply_global_discount()
             self.mapped("order_id")._hb_check_discount_limits()
         return res
 
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
-        if any(vals.get("discount") for vals in vals_list):
-            lines.mapped("order_id")._hb_check_discount_limits()
+        if not self.env.context.get("hb_applying_global_discount"):
+            orders = lines.mapped("order_id").filtered(
+                lambda order: order.hb_discount_percent or order.hb_discount_fixed
+            )
+            orders._hb_apply_global_discount()
+            orders._hb_check_discount_limits()
         return lines
