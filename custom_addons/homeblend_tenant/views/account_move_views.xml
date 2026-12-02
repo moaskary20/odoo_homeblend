@@ -41,7 +41,7 @@
             <xpath expr="//page[@name='invoice_tab']//group[hasclass('oe_invoice_lines_tab')]" position="after">
                 <div class="hb-invoice-discount-wrap"
                      invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt')">
-                    <group string="خصم على إجمالي الفاتورة" class="hb-invoice-discount" col="1">
+                    <group string="خصم على إجمالي الفاتورة" class="hb-invoice-discount" col="2">
                         <field name="hb_discount_mode" readonly="state != 'draft'"/>
                         <field name="hb_discount_percent"
                                invisible="hb_discount_mode != 'percent'"
@@ -49,6 +49,8 @@
                         <field name="hb_discount_fixed" widget="monetary"
                                invisible="hb_discount_mode != 'amount'"
                                readonly="state != 'draft'"/>
+                    </group>
+                    <group class="hb-invoice-discount-totals" col="2">
                         <field name="hb_print_gross_amount" widget="monetary" readonly="1"/>
                         <field name="hb_print_discount_amount" widget="monetary" readonly="1"
                                invisible="not hb_print_discount_amount"/>

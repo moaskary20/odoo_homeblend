@@ -139,6 +139,19 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
         gross = self._hb_gross_amount()
         return gross * ((self.hb_discount_percent or 0.0) / 100.0)
 
+    def _hb_tax_inclusive_print_totals(self):
+        """إجمالي شامل الضريبة: قبل الخصم، قيمة الخصم، بعد الخصم."""
+        self.ensure_one()
+        net = self.amount_total or 0.0
+        percent = self.hb_discount_percent or 0.0
+        if percent and 0.0 < percent < 100.0:
+            gross = net / (1.0 - (percent / 100.0))
+            disc = gross - net
+        else:
+            disc = 0.0
+            gross = net
+        return gross, disc, net
+
     def _hb_max_line_percent(self):
         self.ensure_one()
         return self.hb_discount_percent or 0.0

@@ -111,10 +111,10 @@ class AccountMove(models.Model):
     def _compute_hb_print_discount_amount(self):
         for move in self:
             if move.move_type in ("out_invoice", "out_refund", "out_receipt"):
-                disc = move._hb_discount_total_amount()
+                gross, disc, net = move._hb_tax_inclusive_print_totals()
+                move.hb_print_gross_amount = gross
                 move.hb_print_discount_amount = disc
-                move.hb_print_gross_amount = (move.amount_untaxed or 0.0) + disc
-                move.hb_print_net_amount = move.amount_total or 0.0
+                move.hb_print_net_amount = net
             else:
                 move.hb_print_discount_amount = 0.0
                 move.hb_print_gross_amount = 0.0

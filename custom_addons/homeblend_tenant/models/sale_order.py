@@ -105,10 +105,10 @@ class SaleOrder(models.Model):
     )
     def _compute_hb_print_discount_amount(self):
         for order in self:
-            disc = order._hb_discount_total_amount()
+            gross, disc, net = order._hb_tax_inclusive_print_totals()
+            order.hb_print_gross_amount = gross
             order.hb_print_discount_amount = disc
-            order.hb_print_gross_amount = (order.amount_untaxed or 0.0) + disc
-            order.hb_print_net_amount = order.amount_total or 0.0
+            order.hb_print_net_amount = net
 
     def action_confirm(self):
         self._hb_check_discount_pending()

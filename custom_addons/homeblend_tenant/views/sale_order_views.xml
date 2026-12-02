@@ -50,13 +50,15 @@
                 </group>
             </xpath>
             <xpath expr="//group[@name='sale_total']" position="after">
-                <group string="خصم على الإجمالي" class="hb-invoice-discount" col="1">
+                <group string="خصم على الإجمالي" class="hb-invoice-discount" col="2">
                     <field name="hb_discount_mode" readonly="state not in ('draft', 'sent')"/>
                     <field name="hb_discount_percent" invisible="hb_discount_mode != 'percent'"
                            readonly="state not in ('draft', 'sent')"/>
                     <field name="hb_discount_fixed" widget="monetary"
                            invisible="hb_discount_mode != 'amount'"
                            readonly="state not in ('draft', 'sent')"/>
+                </group>
+                <group class="hb-invoice-discount-totals" col="2">
                     <field name="hb_print_gross_amount" widget="monetary" readonly="1"/>
                     <field name="hb_print_discount_amount" widget="monetary" readonly="1"
                            invisible="not hb_print_discount_amount"/>
