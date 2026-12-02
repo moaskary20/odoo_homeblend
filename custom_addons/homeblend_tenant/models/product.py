@@ -156,6 +156,24 @@ class ProductTemplate(models.Model):
         return done
 
 
+class ProductCategory(models.Model):
+    _inherit = "product.category"
+
+    def action_hb_open_products(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.name,
+            "res_model": "product.template",
+            "view_mode": "list,kanban,form",
+            "domain": [("categ_id", "child_of", self.id), ("hb_internal_product", "=", False)],
+            "context": {
+                "default_categ_id": self.id,
+                "default_sale_ok": True,
+            },
+        }
+
+
 class ProductProduct(models.Model):
     _inherit = "product.product"
 
