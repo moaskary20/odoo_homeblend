@@ -26,16 +26,17 @@
             <xpath expr="//field[@name='invoice_line_ids']/form//field[@name='discount']" position="attributes">
                 <attribute name="invisible">parent.move_type in ('out_invoice', 'out_refund', 'out_receipt')</attribute>
             </xpath>
-            <xpath expr="//field[@name='tax_totals'][@widget='account-tax-totals-field']" position="before">
-                <field name="hb_discount_mode"
-                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt')"
-                       readonly="state != 'draft'"/>
-                <field name="hb_discount_percent"
-                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or hb_discount_mode != 'percent'"
-                       readonly="state != 'draft'"/>
-                <field name="hb_discount_fixed"
-                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or hb_discount_mode != 'amount'"
-                       readonly="state != 'draft'"/>
+            <xpath expr="//page[@name='invoice_tab']//group[hasclass('oe_invoice_lines_tab')]/group[2]/group[hasclass('oe_subtotal_footer')][1]" position="before">
+                <group string="خصم على إجمالي الفاتورة"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt')">
+                    <field name="hb_discount_mode" readonly="state != 'draft'"/>
+                    <field name="hb_discount_percent"
+                           invisible="hb_discount_mode != 'percent'"
+                           readonly="state != 'draft'"/>
+                    <field name="hb_discount_fixed" widget="monetary"
+                           invisible="hb_discount_mode != 'amount'"
+                           readonly="state != 'draft'"/>
+                </group>
             </xpath>
             <xpath expr="//page[@name='invoice_tab']" position="before">
                 <group string="مسح الصنف بالباركود"

@@ -173,12 +173,12 @@ class AccountMove(models.Model):
         return [
             (line.discount, line.price_unit, line.quantity)
             for line in self.invoice_line_ids
-            if line.display_type == "product"
+            if line.display_type in (False, "product")
         ]
 
     def _hb_product_line_records(self):
         self.ensure_one()
-        return self.invoice_line_ids.filtered(lambda line: line.display_type == "product")
+        return self.invoice_line_ids.filtered(lambda line: line.display_type in (False, "product"))
 
     def _hb_can_edit_global_discount(self):
         self.ensure_one()
