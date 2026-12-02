@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="menu_homeblend_reports_root" name="التقارير" sequence="70"
-              web_icon="homeblend_reports,static/description/icon.svg"/>
+              web_icon="homeblend_reports,static/description/icon.svg"
+              groups="homeblend_base.group_homeblend_manager"/>
     <menuitem id="menu_report_tenant_sales" name="مبيعات المستأجرين"
               parent="menu_homeblend_reports_root" action="action_report_tenant_sales" sequence="10"/>
     <menuitem id="menu_report_commissions" name="العمولات"
@@ -65,10 +66,8 @@
 
     <!-- تقارير Home Blend داخل تطبيق الشركة نفسه -->
     <menuitem id="menu_hb_app_accounting" name="الحسابات"
-              parent="homeblend_tenant.menu_homeblend_root" sequence="68"/>
-    <record id="menu_hb_app_accounting" model="ir.ui.menu">
-        <field name="group_ids" eval="[(5, 0, 0)]"/>
-    </record>
+              parent="homeblend_tenant.menu_homeblend_root" sequence="68"
+              groups="homeblend_base.group_homeblend_manager"/>
     <menuitem id="menu_hb_app_chart" name="الشجرة كاملة"
               parent="menu_hb_app_accounting" action="action_homeblend_chart" sequence="10"/>
 
@@ -189,7 +188,8 @@
               groups="analytic.group_analytic_accounting"/>
 
     <menuitem id="menu_hb_app_reports" name="التقارير"
-              parent="homeblend_tenant.menu_homeblend_root" sequence="80"/>
+              parent="homeblend_tenant.menu_homeblend_root" sequence="80"
+              groups="homeblend_base.group_homeblend_manager"/>
     <menuitem id="menu_hb_app_report_tenants" name="تقارير المستأجرين"
               parent="menu_hb_app_reports" sequence="10"/>
     <menuitem id="menu_hb_app_tenant_sales" name="إجمالي المبيعات"

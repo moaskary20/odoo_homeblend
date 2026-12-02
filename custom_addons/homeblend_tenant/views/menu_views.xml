@@ -31,7 +31,7 @@
               action="account.action_move_out_invoice_type" sequence="30"/>
     <menuitem id="menu_homeblend_sale_discount_rights" name="صلاحيات الخصم" parent="menu_homeblend_sales"
               action="action_homeblend_sale_discount_right" sequence="32"
-              groups="sales_team.group_sale_manager,homeblend_base.group_homeblend_manager"/>
+              groups="homeblend_base.group_homeblend_manager"/>
     <menuitem id="menu_homeblend_credit_notes" name="الإشعارات الدائنة" parent="menu_homeblend_sales"
               action="account.action_move_out_refund_type" sequence="40"/>
     <menuitem id="menu_homeblend_pos" name="نقطة البيع" parent="menu_homeblend_sales"
@@ -71,7 +71,7 @@
               action="loyalty.loyalty_program_discount_loyalty_action" sequence="20"/>
 
     <menuitem id="menu_homeblend_tracking" name="تتبع الطلبات" parent="menu_homeblend_root" sequence="60"
-              groups="homeblend_base.group_homeblend_sales"/>
+              groups="homeblend_base.group_homeblend_manager"/>
 
     <menuitem id="menu_homeblend_purchase_group" name="المشتريات" parent="menu_homeblend_root" sequence="70"
               groups="homeblend_base.group_homeblend_purchase"/>
