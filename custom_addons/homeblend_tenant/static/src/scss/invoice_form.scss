@@ -1,0 +1,13 @@
+.o_form_view .hb-invoice-discount {
+    max-width: 720px;
+}
+
+.o_form_view .hb-invoice-discount .o_field_widget,
+.o_form_view .hb-invoice-discount .o_select_menu,
+.o_form_view .hb-invoice-discount .o_input {
+    min-width: 180px;
+    width: auto;
+    white-space: nowrap;
+    writing-mode: horizontal-tb;
+    word-break: normal;
+}

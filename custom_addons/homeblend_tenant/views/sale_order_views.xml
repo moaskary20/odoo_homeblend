@@ -39,13 +39,6 @@
                 <field name="hb_discount_request_note" readonly="1"
                        invisible="hb_discount_approval_state == 'none'"/>
             </xpath>
-            <xpath expr="//field[@name='tax_totals'][@widget='account-tax-totals-field']" position="before">
-                <field name="hb_discount_mode" readonly="state not in ('draft', 'sent')"/>
-                <field name="hb_discount_percent" invisible="hb_discount_mode != 'percent'"
-                       readonly="state not in ('draft', 'sent')"/>
-                <field name="hb_discount_fixed" invisible="hb_discount_mode != 'amount'"
-                       readonly="state not in ('draft', 'sent')"/>
-            </xpath>
             <xpath expr="//page[@name='order_lines']" position="before">
                 <group string="مسح الصنف (QR / باركود)" invisible="state not in ('draft', 'sent')">
                     <field name="_barcode_scanned" widget="barcode_handler" invisible="1"/>
@@ -54,6 +47,14 @@
                         <field name="hb_barcode_input" placeholder="امسح أو اكتب باركود/كود الصنف"/>
                         <button name="action_hb_scan_product" type="object" string="إضافة" class="btn-secondary"/>
                     </div>
+                </group>
+                <group string="خصم على الإجمالي" class="hb-invoice-discount" col="2">
+                    <field name="hb_discount_mode" readonly="state not in ('draft', 'sent')"/>
+                    <field name="hb_discount_percent" invisible="hb_discount_mode != 'percent'"
+                           readonly="state not in ('draft', 'sent')"/>
+                    <field name="hb_discount_fixed" widget="monetary"
+                           invisible="hb_discount_mode != 'amount'"
+                           readonly="state not in ('draft', 'sent')"/>
                 </group>
             </xpath>
         </field>
