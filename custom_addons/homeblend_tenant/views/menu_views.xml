@@ -1,22 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="menu_homeblend_root" name="Home Blend" sequence="40"
-              web_icon="homeblend_tenant,static/description/icon.svg"/>
+              web_icon="homeblend_tenant,static/description/icon.svg"
+              groups="homeblend_base.group_homeblend_user"/>
     <menuitem id="menu_homeblend_tenants" name="المستأجرون" parent="menu_homeblend_root"
-              action="action_homeblend_tenants" sequence="10"/>
+              action="action_homeblend_tenants" sequence="10"
+              groups="homeblend_base.group_homeblend_manager"/>
     <menuitem id="menu_homeblend_contracts" name="العقود" parent="menu_homeblend_root"
-              action="action_homeblend_tenant_contract" sequence="20"/>
+              action="action_homeblend_tenant_contract" sequence="20"
+              groups="homeblend_base.group_homeblend_manager"/>
 
-    <menuitem id="menu_homeblend_sales" name="المبيعات" parent="menu_homeblend_root" sequence="30"/>
+    <menuitem id="menu_homeblend_sales" name="المبيعات" parent="menu_homeblend_root" sequence="30"
+              groups="homeblend_base.group_homeblend_sales"/>
     <menuitem id="menu_homeblend_customers" name="العملاء" parent="menu_homeblend_sales"
               action="account.res_partner_action_customer" sequence="4"/>
     <menuitem id="menu_homeblend_products" name="المنتجات" parent="menu_homeblend_sales"
               action="action_homeblend_product_sections" sequence="5"/>
     <menuitem id="menu_homeblend_product_categories" name="فئات المنتجات" parent="menu_homeblend_sales"
-              action="product.product_category_action_form" sequence="6"/>
+              action="product.product_category_action_form" sequence="6"
+              groups="homeblend_base.group_homeblend_manager"/>
     <menuitem id="menu_homeblend_generate_barcodes" name="توليد باركودات المنتجات"
               parent="menu_homeblend_sales"
-              action="action_homeblend_product_barcode_wizard" sequence="7"/>
+              action="action_homeblend_product_barcode_wizard" sequence="7"
+              groups="homeblend_base.group_homeblend_manager"/>
     <menuitem id="menu_homeblend_quotations" name="عروض الأسعار" parent="menu_homeblend_sales"
               action="sale.action_quotations" sequence="10"/>
     <menuitem id="menu_homeblend_orders" name="أوامر البيع" parent="menu_homeblend_sales"
@@ -40,7 +46,8 @@
         <field name="domain">[('move_type', '=', 'out_invoice'), ('state', '=', 'posted'), ('payment_state', 'in', ['not_paid', 'partial']), ('tenant_id', '!=', False)]</field>
         <field name="context">{'default_move_type': 'out_invoice'}</field>
     </record>
-    <menuitem id="menu_homeblend_collection" name="التحصيل" parent="menu_homeblend_root" sequence="40"/>
+    <menuitem id="menu_homeblend_collection" name="التحصيل" parent="menu_homeblend_root" sequence="40"
+              groups="homeblend_base.group_homeblend_collection"/>
     <menuitem id="menu_homeblend_payments" name="مدفوعات العملاء / إيصالات التحصيل" parent="menu_homeblend_collection"
               action="account.action_account_payments" sequence="10"/>
     <menuitem id="menu_homeblend_overdue" name="المتأخرات" parent="menu_homeblend_collection"
@@ -56,15 +63,18 @@
             <p class="o_view_nocontent_smiling_face">أكواد جاهزة: HB10 نسبة، HB50 مبلغ، HBCAT فئة، HB1 مرة واحدة، HBGROUP مجموعة</p>
         </field>
     </record>
-    <menuitem id="menu_homeblend_loyalty_group" name="الكوبونات والولاء" parent="menu_homeblend_root" sequence="50"/>
+    <menuitem id="menu_homeblend_loyalty_group" name="الكوبونات والولاء" parent="menu_homeblend_root" sequence="50"
+              groups="homeblend_base.group_homeblend_manager"/>
     <menuitem id="menu_homeblend_coupons" name="الكوبونات" parent="menu_homeblend_loyalty_group"
               action="action_homeblend_coupons" sequence="10"/>
     <menuitem id="menu_homeblend_loyalty" name="نقاط الولاء" parent="menu_homeblend_loyalty_group"
               action="loyalty.loyalty_program_discount_loyalty_action" sequence="20"/>
 
-    <menuitem id="menu_homeblend_tracking" name="تتبع الطلبات" parent="menu_homeblend_root" sequence="60"/>
+    <menuitem id="menu_homeblend_tracking" name="تتبع الطلبات" parent="menu_homeblend_root" sequence="60"
+              groups="homeblend_base.group_homeblend_sales"/>
 
-    <menuitem id="menu_homeblend_purchase_group" name="المشتريات" parent="menu_homeblend_root" sequence="70"/>
+    <menuitem id="menu_homeblend_purchase_group" name="المشتريات" parent="menu_homeblend_root" sequence="70"
+              groups="homeblend_base.group_homeblend_purchase"/>
     <menuitem id="menu_homeblend_pr_group" name="إدارة طلبات الشراء" parent="menu_homeblend_purchase_group" sequence="10"/>
     <menuitem id="menu_homeblend_purchase" name="طلب عروض أسعار" parent="menu_homeblend_pr_group"
               action="purchase.purchase_rfq" sequence="20"/>
