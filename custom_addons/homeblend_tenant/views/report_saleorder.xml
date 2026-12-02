@@ -11,14 +11,8 @@
         <xpath expr="//t[@t-set='display_discount']" position="attributes">
             <attribute name="t-value">False</attribute>
         </xpath>
-        <xpath expr="//t[@t-call='sale.document_tax_totals']" position="before">
-            <tr t-if="doc.hb_print_discount_amount">
-                <td><span>الإجمالي قبل الخصم</span></td>
-                <td class="text-end">
-                    <span t-field="doc.hb_print_gross_amount" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
-                </td>
-            </tr>
-            <tr t-if="doc.hb_print_discount_amount">
+        <xpath expr="//t[@t-call='sale.document_tax_totals']" position="after">
+            <tr t-if="doc.hb_print_discount_amount" class="hb-print-discount">
                 <td>
                     <span>الخصم</span>
                     <t t-if="doc.hb_discount_mode == 'percent'">

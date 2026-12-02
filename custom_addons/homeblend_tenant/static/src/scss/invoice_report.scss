@@ -211,6 +211,11 @@
     border: 1px solid #d8d8d8 !important;
 }
 
+.hb-invoice-doc tr.hb-print-discount td {
+    font-weight: 700 !important;
+    padding: 6px 14px !important;
+}
+
 .hb-invoice-doc [name="payment_communication"],
 .hb-invoice-footer .o_footer_content > div:first-child {
     display: none !important;

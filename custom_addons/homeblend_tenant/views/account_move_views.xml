@@ -37,16 +37,20 @@
                         <button name="action_hb_scan_product" type="object" string="إضافة" class="btn-secondary"/>
                     </div>
                 </group>
-                <group string="خصم على إجمالي الفاتورة" class="hb-invoice-discount" col="2"
-                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt')">
-                    <field name="hb_discount_mode" readonly="state != 'draft'"/>
-                    <field name="hb_discount_percent"
-                           invisible="hb_discount_mode != 'percent'"
-                           readonly="state != 'draft'"/>
-                    <field name="hb_discount_fixed" widget="monetary"
-                           invisible="hb_discount_mode != 'amount'"
-                           readonly="state != 'draft'"/>
-                </group>
+            </xpath>
+            <xpath expr="//page[@name='invoice_tab']//group[hasclass('oe_invoice_lines_tab')]" position="after">
+                <div class="hb-invoice-discount-wrap"
+                     invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt')">
+                    <group string="خصم على إجمالي الفاتورة" class="hb-invoice-discount" col="1">
+                        <field name="hb_discount_mode" readonly="state != 'draft'"/>
+                        <field name="hb_discount_percent"
+                               invisible="hb_discount_mode != 'percent'"
+                               readonly="state != 'draft'"/>
+                        <field name="hb_discount_fixed" widget="monetary"
+                               invisible="hb_discount_mode != 'amount'"
+                               readonly="state != 'draft'"/>
+                    </group>
+                </div>
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="attributes">
                 <attribute name="options">{'can_scan_barcode': True}</attribute>

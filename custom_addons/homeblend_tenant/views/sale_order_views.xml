@@ -48,7 +48,9 @@
                         <button name="action_hb_scan_product" type="object" string="إضافة" class="btn-secondary"/>
                     </div>
                 </group>
-                <group string="خصم على الإجمالي" class="hb-invoice-discount" col="2">
+            </xpath>
+            <xpath expr="//group[@name='sale_total']" position="after">
+                <group string="خصم على الإجمالي" class="hb-invoice-discount" col="1">
                     <field name="hb_discount_mode" readonly="state not in ('draft', 'sent')"/>
                     <field name="hb_discount_percent" invisible="hb_discount_mode != 'percent'"
                            readonly="state not in ('draft', 'sent')"/>

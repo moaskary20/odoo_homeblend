@@ -1,12 +1,33 @@
+.o_form_view .hb-invoice-discount-wrap {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    clear: both;
+    margin-top: 8px;
+    padding-inline: 16px;
+}
+
 .o_form_view .hb-invoice-discount {
-    max-width: 720px;
+    width: 420px;
+    max-width: 100%;
+    margin-top: 0;
+}
+
+.o_form_view .hb-invoice-discount .o_inner_group,
+.o_form_view .hb-invoice-discount .o_wrap_field,
+.o_form_view .hb-invoice-discount .o_cell {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    writing-mode: horizontal-tb !important;
 }
 
 .o_form_view .hb-invoice-discount .o_field_widget,
 .o_form_view .hb-invoice-discount .o_select_menu,
 .o_form_view .hb-invoice-discount .o_input {
-    min-width: 180px;
-    width: auto;
+    min-width: 140px;
+    flex: 1 1 auto;
     white-space: nowrap;
     writing-mode: horizontal-tb;
     word-break: normal;
