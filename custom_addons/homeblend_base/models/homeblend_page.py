@@ -13,9 +13,7 @@ class HomeblendPage(models.Model):
     view_group_id = fields.Many2one("res.groups", required=True, ondelete="restrict")
     control_group_id = fields.Many2one("res.groups", required=True, ondelete="restrict")
 
-    _sql_constraints = [
-        ("code_uniq", "unique(code)", "كود الصفحة يجب أن يكون فريداً."),
-    ]
+    _code_uniq = models.Constraint("unique(code)", "كود الصفحة يجب أن يكون فريداً.")
 
 
 class HomeblendPageRight(models.Model):
@@ -31,9 +29,7 @@ class HomeblendPageRight(models.Model):
     can_view = fields.Boolean(string="مشاهدة")
     can_control = fields.Boolean(string="تحكم")
 
-    _sql_constraints = [
-        ("user_page_uniq", "unique(user_id, page_id)", "الصفحة مسجّلة لهذا المستخدم."),
-    ]
+    _user_page_uniq = models.Constraint("unique(user_id, page_id)", "الصفحة مسجّلة لهذا المستخدم.")
 
     @api.onchange("can_control")
     def _onchange_can_control(self):
