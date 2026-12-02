@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_homeblend_pages" model="ir.module.category">
+        <field name="name">صفحات Home Blend</field>
+        <field name="sequence">200</field>
+    </record>
+    <record id="group_hb_page_tenants" model="res.groups">
+        <field name="name">مشاهدة: المستأجرون</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">100</field>
+        <field name="comment">إدارة — مشاهدة المستأجرون</field>
+    </record>
+    <record id="group_hb_page_tenants_ctrl" model="res.groups">
+        <field name="name">تحكم: المستأجرون</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">101</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_tenants'))]"/>
+        <field name="comment">إدارة — تحكم المستأجرون</field>
+    </record>
+    <record id="group_hb_page_contracts" model="res.groups">
+        <field name="name">مشاهدة: العقود</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">102</field>
+        <field name="comment">إدارة — مشاهدة العقود</field>
+    </record>
+    <record id="group_hb_page_contracts_ctrl" model="res.groups">
+        <field name="name">تحكم: العقود</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">103</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_contracts'))]"/>
+        <field name="comment">إدارة — تحكم العقود</field>
+    </record>
+    <record id="group_hb_page_customers" model="res.groups">
+        <field name="name">مشاهدة: العملاء</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">104</field>
+        <field name="comment">المبيعات — مشاهدة العملاء</field>
+    </record>
+    <record id="group_hb_page_customers_ctrl" model="res.groups">
+        <field name="name">تحكم: العملاء</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">105</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_customers'))]"/>
+        <field name="comment">المبيعات — تحكم العملاء</field>
+    </record>
+    <record id="group_hb_page_products" model="res.groups">
+        <field name="name">مشاهدة: المنتجات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">106</field>
+        <field name="comment">المبيعات — مشاهدة المنتجات</field>
+    </record>
+    <record id="group_hb_page_products_ctrl" model="res.groups">
+        <field name="name">تحكم: المنتجات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">107</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_products'))]"/>
+        <field name="comment">المبيعات — تحكم المنتجات</field>
+    </record>
+    <record id="group_hb_page_product_categories" model="res.groups">
+        <field name="name">مشاهدة: فئات المنتجات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">108</field>
+        <field name="comment">المبيعات — مشاهدة فئات المنتجات</field>
+    </record>
+    <record id="group_hb_page_product_categories_ctrl" model="res.groups">
+        <field name="name">تحكم: فئات المنتجات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">109</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_product_categories'))]"/>
+        <field name="comment">المبيعات — تحكم فئات المنتجات</field>
+    </record>
+    <record id="group_hb_page_generate_barcodes" model="res.groups">
+        <field name="name">مشاهدة: توليد باركودات المنتجات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">110</field>
+        <field name="comment">المبيعات — مشاهدة توليد باركودات المنتجات</field>
+    </record>
+    <record id="group_hb_page_generate_barcodes_ctrl" model="res.groups">
+        <field name="name">تحكم: توليد باركودات المنتجات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">111</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_generate_barcodes'))]"/>
+        <field name="comment">المبيعات — تحكم توليد باركودات المنتجات</field>
+    </record>
+    <record id="group_hb_page_quotations" model="res.groups">
+        <field name="name">مشاهدة: عروض الأسعار</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">112</field>
+        <field name="comment">المبيعات — مشاهدة عروض الأسعار</field>
+    </record>
+    <record id="group_hb_page_quotations_ctrl" model="res.groups">
+        <field name="name">تحكم: عروض الأسعار</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">113</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_quotations'))]"/>
+        <field name="comment">المبيعات — تحكم عروض الأسعار</field>
+    </record>
+    <record id="group_hb_page_orders" model="res.groups">
+        <field name="name">مشاهدة: أوامر البيع</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">114</field>
+        <field name="comment">المبيعات — مشاهدة أوامر البيع</field>
+    </record>
+    <record id="group_hb_page_orders_ctrl" model="res.groups">
+        <field name="name">تحكم: أوامر البيع</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">115</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_orders'))]"/>
+        <field name="comment">المبيعات — تحكم أوامر البيع</field>
+    </record>
+    <record id="group_hb_page_customer_invoices" model="res.groups">
+        <field name="name">مشاهدة: فواتير العملاء</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">116</field>
+        <field name="comment">المبيعات — مشاهدة فواتير العملاء</field>
+    </record>
+    <record id="group_hb_page_customer_invoices_ctrl" model="res.groups">
+        <field name="name">تحكم: فواتير العملاء</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">117</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_customer_invoices'))]"/>
+        <field name="comment">المبيعات — تحكم فواتير العملاء</field>
+    </record>
+    <record id="group_hb_page_discount_rights" model="res.groups">
+        <field name="name">مشاهدة: صلاحيات الخصم</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">118</field>
+        <field name="comment">المبيعات — مشاهدة صلاحيات الخصم</field>
+    </record>
+    <record id="group_hb_page_discount_rights_ctrl" model="res.groups">
+        <field name="name">تحكم: صلاحيات الخصم</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">119</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_discount_rights'))]"/>
+        <field name="comment">المبيعات — تحكم صلاحيات الخصم</field>
+    </record>
+    <record id="group_hb_page_credit_notes" model="res.groups">
+        <field name="name">مشاهدة: الإشعارات الدائنة</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">120</field>
+        <field name="comment">المبيعات — مشاهدة الإشعارات الدائنة</field>
+    </record>
+    <record id="group_hb_page_credit_notes_ctrl" model="res.groups">
+        <field name="name">تحكم: الإشعارات الدائنة</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">121</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_credit_notes'))]"/>
+        <field name="comment">المبيعات — تحكم الإشعارات الدائنة</field>
+    </record>
+    <record id="group_hb_page_payments" model="res.groups">
+        <field name="name">مشاهدة: مدفوعات العملاء</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">122</field>
+        <field name="comment">التحصيل — مشاهدة مدفوعات العملاء</field>
+    </record>
+    <record id="group_hb_page_payments_ctrl" model="res.groups">
+        <field name="name">تحكم: مدفوعات العملاء</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">123</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_payments'))]"/>
+        <field name="comment">التحصيل — تحكم مدفوعات العملاء</field>
+    </record>
+    <record id="group_hb_page_overdue" model="res.groups">
+        <field name="name">مشاهدة: المتأخرات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">124</field>
+        <field name="comment">التحصيل — مشاهدة المتأخرات</field>
+    </record>
+    <record id="group_hb_page_overdue_ctrl" model="res.groups">
+        <field name="name">تحكم: المتأخرات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">125</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_overdue'))]"/>
+        <field name="comment">التحصيل — تحكم المتأخرات</field>
+    </record>
+    <record id="group_hb_page_payment_terms" model="res.groups">
+        <field name="name">مشاهدة: شروط الدفع</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">126</field>
+        <field name="comment">التحصيل — مشاهدة شروط الدفع</field>
+    </record>
+    <record id="group_hb_page_payment_terms_ctrl" model="res.groups">
+        <field name="name">تحكم: شروط الدفع</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">127</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_payment_terms'))]"/>
+        <field name="comment">التحصيل — تحكم شروط الدفع</field>
+    </record>
+    <record id="group_hb_page_coupons" model="res.groups">
+        <field name="name">مشاهدة: الكوبونات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">128</field>
+        <field name="comment">الولاء — مشاهدة الكوبونات</field>
+    </record>
+    <record id="group_hb_page_coupons_ctrl" model="res.groups">
+        <field name="name">تحكم: الكوبونات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">129</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_coupons'))]"/>
+        <field name="comment">الولاء — تحكم الكوبونات</field>
+    </record>
+    <record id="group_hb_page_loyalty" model="res.groups">
+        <field name="name">مشاهدة: نقاط الولاء</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">130</field>
+        <field name="comment">الولاء — مشاهدة نقاط الولاء</field>
+    </record>
+    <record id="group_hb_page_loyalty_ctrl" model="res.groups">
+        <field name="name">تحكم: نقاط الولاء</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">131</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_loyalty'))]"/>
+        <field name="comment">الولاء — تحكم نقاط الولاء</field>
+    </record>
+    <record id="group_hb_page_tracking" model="res.groups">
+        <field name="name">مشاهدة: تتبع الطلبات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">132</field>
+        <field name="comment">التشغيل — مشاهدة تتبع الطلبات</field>
+    </record>
+    <record id="group_hb_page_tracking_ctrl" model="res.groups">
+        <field name="name">تحكم: تتبع الطلبات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">133</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_tracking'))]"/>
+        <field name="comment">التشغيل — تحكم تتبع الطلبات</field>
+    </record>
+    <record id="group_hb_page_purchase_rfq" model="res.groups">
+        <field name="name">مشاهدة: طلب عروض أسعار</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">134</field>
+        <field name="comment">المشتريات — مشاهدة طلب عروض أسعار</field>
+    </record>
+    <record id="group_hb_page_purchase_rfq_ctrl" model="res.groups">
+        <field name="name">تحكم: طلب عروض أسعار</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">135</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_purchase_rfq'))]"/>
+        <field name="comment">المشتريات — تحكم طلب عروض أسعار</field>
+    </record>
+    <record id="group_hb_page_purchase_orders" model="res.groups">
+        <field name="name">مشاهدة: أوامر الشراء</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">136</field>
+        <field name="comment">المشتريات — مشاهدة أوامر الشراء</field>
+    </record>
+    <record id="group_hb_page_purchase_orders_ctrl" model="res.groups">
+        <field name="name">تحكم: أوامر الشراء</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">137</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_purchase_orders'))]"/>
+        <field name="comment">المشتريات — تحكم أوامر الشراء</field>
+    </record>
+    <record id="group_hb_page_vendors" model="res.groups">
+        <field name="name">مشاهدة: الموردون</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">138</field>
+        <field name="comment">المشتريات — مشاهدة الموردون</field>
+    </record>
+    <record id="group_hb_page_vendors_ctrl" model="res.groups">
+        <field name="name">تحكم: الموردون</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">139</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_vendors'))]"/>
+        <field name="comment">المشتريات — تحكم الموردون</field>
+    </record>
+    <record id="group_hb_page_vendor_bills" model="res.groups">
+        <field name="name">مشاهدة: فواتير الموردين</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">140</field>
+        <field name="comment">المشتريات — مشاهدة فواتير الموردين</field>
+    </record>
+    <record id="group_hb_page_vendor_bills_ctrl" model="res.groups">
+        <field name="name">تحكم: فواتير الموردين</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">141</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_vendor_bills'))]"/>
+        <field name="comment">المشتريات — تحكم فواتير الموردين</field>
+    </record>
+    <record id="group_hb_page_vendor_payments" model="res.groups">
+        <field name="name">مشاهدة: مدفوعات الموردين</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">142</field>
+        <field name="comment">المشتريات — مشاهدة مدفوعات الموردين</field>
+    </record>
+    <record id="group_hb_page_vendor_payments_ctrl" model="res.groups">
+        <field name="name">تحكم: مدفوعات الموردين</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">143</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_vendor_payments'))]"/>
+        <field name="comment">المشتريات — تحكم مدفوعات الموردين</field>
+    </record>
+    <record id="group_hb_page_inventory" model="res.groups">
+        <field name="name">مشاهدة: المخزون</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">144</field>
+        <field name="comment">المخزون — مشاهدة المخزون</field>
+    </record>
+    <record id="group_hb_page_inventory_ctrl" model="res.groups">
+        <field name="name">تحكم: المخزون</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">145</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_inventory'))]"/>
+        <field name="comment">المخزون — تحكم المخزون</field>
+    </record>
+    <record id="group_hb_page_accounting" model="res.groups">
+        <field name="name">مشاهدة: الحسابات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">146</field>
+        <field name="comment">الحسابات — مشاهدة الحسابات</field>
+    </record>
+    <record id="group_hb_page_accounting_ctrl" model="res.groups">
+        <field name="name">تحكم: الحسابات</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">147</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_accounting'))]"/>
+        <field name="comment">الحسابات — تحكم الحسابات</field>
+    </record>
+    <record id="group_hb_page_reports" model="res.groups">
+        <field name="name">مشاهدة: التقارير</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">148</field>
+        <field name="comment">التقارير — مشاهدة التقارير</field>
+    </record>
+    <record id="group_hb_page_reports_ctrl" model="res.groups">
+        <field name="name">تحكم: التقارير</field>
+        <field name="category_id" ref="module_category_homeblend_pages"/>
+        <field name="sequence">149</field>
+        <field name="implied_ids" eval="[(4, ref('group_hb_page_reports'))]"/>
+        <field name="comment">التقارير — تحكم التقارير</field>
+    </record>
+</odoo>

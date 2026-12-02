@@ -1,3 +1,4 @@
+from . import res_users
 from . import tenant_contract
 from . import sale_discount
 from . import sale_order

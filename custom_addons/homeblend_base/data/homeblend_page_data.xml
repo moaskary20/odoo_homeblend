@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hb_page_tenants" model="homeblend.page">
+        <field name="code">tenants</field>
+        <field name="name">المستأجرون</field>
+        <field name="section">إدارة</field>
+        <field name="sequence">10</field>
+        <field name="view_group_id" ref="group_hb_page_tenants"/>
+        <field name="control_group_id" ref="group_hb_page_tenants_ctrl"/>
+    </record>
+    <record id="hb_page_contracts" model="homeblend.page">
+        <field name="code">contracts</field>
+        <field name="name">العقود</field>
+        <field name="section">إدارة</field>
+        <field name="sequence">20</field>
+        <field name="view_group_id" ref="group_hb_page_contracts"/>
+        <field name="control_group_id" ref="group_hb_page_contracts_ctrl"/>
+    </record>
+    <record id="hb_page_customers" model="homeblend.page">
+        <field name="code">customers</field>
+        <field name="name">العملاء</field>
+        <field name="section">المبيعات</field>
+        <field name="sequence">30</field>
+        <field name="view_group_id" ref="group_hb_page_customers"/>
+        <field name="control_group_id" ref="group_hb_page_customers_ctrl"/>
+    </record>
+    <record id="hb_page_products" model="homeblend.page">
+        <field name="code">products</field>
+        <field name="name">المنتجات</field>
+        <field name="section">المبيعات</field>
+        <field name="sequence">40</field>
+        <field name="view_group_id" ref="group_hb_page_products"/>
+        <field name="control_group_id" ref="group_hb_page_products_ctrl"/>
+    </record>
+    <record id="hb_page_product_categories" model="homeblend.page">
+        <field name="code">product_categories</field>
+        <field name="name">فئات المنتجات</field>
+        <field name="section">المبيعات</field>
+        <field name="sequence">50</field>
+        <field name="view_group_id" ref="group_hb_page_product_categories"/>
+        <field name="control_group_id" ref="group_hb_page_product_categories_ctrl"/>
+    </record>
+    <record id="hb_page_generate_barcodes" model="homeblend.page">
+        <field name="code">generate_barcodes</field>
+        <field name="name">توليد باركودات المنتجات</field>
+        <field name="section">المبيعات</field>
+        <field name="sequence">60</field>
+        <field name="view_group_id" ref="group_hb_page_generate_barcodes"/>
+        <field name="control_group_id" ref="group_hb_page_generate_barcodes_ctrl"/>
+    </record>
+    <record id="hb_page_quotations" model="homeblend.page">
+        <field name="code">quotations</field>
+        <field name="name">عروض الأسعار</field>
+        <field name="section">المبيعات</field>
+        <field name="sequence">70</field>
+        <field name="view_group_id" ref="group_hb_page_quotations"/>
+        <field name="control_group_id" ref="group_hb_page_quotations_ctrl"/>
+    </record>
+    <record id="hb_page_orders" model="homeblend.page">
+        <field name="code">orders</field>
+        <field name="name">أوامر البيع</field>
+        <field name="section">المبيعات</field>
+        <field name="sequence">80</field>
+        <field name="view_group_id" ref="group_hb_page_orders"/>
+        <field name="control_group_id" ref="group_hb_page_orders_ctrl"/>
+    </record>
+    <record id="hb_page_customer_invoices" model="homeblend.page">
+        <field name="code">customer_invoices</field>
+        <field name="name">فواتير العملاء</field>
+        <field name="section">المبيعات</field>
+        <field name="sequence">90</field>
+        <field name="view_group_id" ref="group_hb_page_customer_invoices"/>
+        <field name="control_group_id" ref="group_hb_page_customer_invoices_ctrl"/>
+    </record>
+    <record id="hb_page_discount_rights" model="homeblend.page">
+        <field name="code">discount_rights</field>
+        <field name="name">صلاحيات الخصم</field>
+        <field name="section">المبيعات</field>
+        <field name="sequence">100</field>
+        <field name="view_group_id" ref="group_hb_page_discount_rights"/>
+        <field name="control_group_id" ref="group_hb_page_discount_rights_ctrl"/>
+    </record>
+    <record id="hb_page_credit_notes" model="homeblend.page">
+        <field name="code">credit_notes</field>
+        <field name="name">الإشعارات الدائنة</field>
+        <field name="section">المبيعات</field>
+        <field name="sequence">110</field>
+        <field name="view_group_id" ref="group_hb_page_credit_notes"/>
+        <field name="control_group_id" ref="group_hb_page_credit_notes_ctrl"/>
+    </record>
+    <record id="hb_page_payments" model="homeblend.page">
+        <field name="code">payments</field>
+        <field name="name">مدفوعات العملاء</field>
+        <field name="section">التحصيل</field>
+        <field name="sequence">120</field>
+        <field name="view_group_id" ref="group_hb_page_payments"/>
+        <field name="control_group_id" ref="group_hb_page_payments_ctrl"/>
+    </record>
+    <record id="hb_page_overdue" model="homeblend.page">
+        <field name="code">overdue</field>
+        <field name="name">المتأخرات</field>
+        <field name="section">التحصيل</field>
+        <field name="sequence">130</field>
+        <field name="view_group_id" ref="group_hb_page_overdue"/>
+        <field name="control_group_id" ref="group_hb_page_overdue_ctrl"/>
+    </record>
+    <record id="hb_page_payment_terms" model="homeblend.page">
+        <field name="code">payment_terms</field>
+        <field name="name">شروط الدفع</field>
+        <field name="section">التحصيل</field>
+        <field name="sequence">140</field>
+        <field name="view_group_id" ref="group_hb_page_payment_terms"/>
+        <field name="control_group_id" ref="group_hb_page_payment_terms_ctrl"/>
+    </record>
+    <record id="hb_page_coupons" model="homeblend.page">
+        <field name="code">coupons</field>
+        <field name="name">الكوبونات</field>
+        <field name="section">الولاء</field>
+        <field name="sequence">150</field>
+        <field name="view_group_id" ref="group_hb_page_coupons"/>
+        <field name="control_group_id" ref="group_hb_page_coupons_ctrl"/>
+    </record>
+    <record id="hb_page_loyalty" model="homeblend.page">
+        <field name="code">loyalty</field>
+        <field name="name">نقاط الولاء</field>
+        <field name="section">الولاء</field>
+        <field name="sequence">160</field>
+        <field name="view_group_id" ref="group_hb_page_loyalty"/>
+        <field name="control_group_id" ref="group_hb_page_loyalty_ctrl"/>
+    </record>
+    <record id="hb_page_tracking" model="homeblend.page">
+        <field name="code">tracking</field>
+        <field name="name">تتبع الطلبات</field>
+        <field name="section">التشغيل</field>
+        <field name="sequence">170</field>
+        <field name="view_group_id" ref="group_hb_page_tracking"/>
+        <field name="control_group_id" ref="group_hb_page_tracking_ctrl"/>
+    </record>
+    <record id="hb_page_purchase_rfq" model="homeblend.page">
+        <field name="code">purchase_rfq</field>
+        <field name="name">طلب عروض أسعار</field>
+        <field name="section">المشتريات</field>
+        <field name="sequence">180</field>
+        <field name="view_group_id" ref="group_hb_page_purchase_rfq"/>
+        <field name="control_group_id" ref="group_hb_page_purchase_rfq_ctrl"/>
+    </record>
+    <record id="hb_page_purchase_orders" model="homeblend.page">
+        <field name="code">purchase_orders</field>
+        <field name="name">أوامر الشراء</field>
+        <field name="section">المشتريات</field>
+        <field name="sequence">190</field>
+        <field name="view_group_id" ref="group_hb_page_purchase_orders"/>
+        <field name="control_group_id" ref="group_hb_page_purchase_orders_ctrl"/>
+    </record>
+    <record id="hb_page_vendors" model="homeblend.page">
+        <field name="code">vendors</field>
+        <field name="name">الموردون</field>
+        <field name="section">المشتريات</field>
+        <field name="sequence">200</field>
+        <field name="view_group_id" ref="group_hb_page_vendors"/>
+        <field name="control_group_id" ref="group_hb_page_vendors_ctrl"/>
+    </record>
+    <record id="hb_page_vendor_bills" model="homeblend.page">
+        <field name="code">vendor_bills</field>
+        <field name="name">فواتير الموردين</field>
+        <field name="section">المشتريات</field>
+        <field name="sequence">210</field>
+        <field name="view_group_id" ref="group_hb_page_vendor_bills"/>
+        <field name="control_group_id" ref="group_hb_page_vendor_bills_ctrl"/>
+    </record>
+    <record id="hb_page_vendor_payments" model="homeblend.page">
+        <field name="code">vendor_payments</field>
+        <field name="name">مدفوعات الموردين</field>
+        <field name="section">المشتريات</field>
+        <field name="sequence">220</field>
+        <field name="view_group_id" ref="group_hb_page_vendor_payments"/>
+        <field name="control_group_id" ref="group_hb_page_vendor_payments_ctrl"/>
+    </record>
+    <record id="hb_page_inventory" model="homeblend.page">
+        <field name="code">inventory</field>
+        <field name="name">المخزون</field>
+        <field name="section">المخزون</field>
+        <field name="sequence">230</field>
+        <field name="view_group_id" ref="group_hb_page_inventory"/>
+        <field name="control_group_id" ref="group_hb_page_inventory_ctrl"/>
+    </record>
+    <record id="hb_page_accounting" model="homeblend.page">
+        <field name="code">accounting</field>
+        <field name="name">الحسابات</field>
+        <field name="section">الحسابات</field>
+        <field name="sequence">240</field>
+        <field name="view_group_id" ref="group_hb_page_accounting"/>
+        <field name="control_group_id" ref="group_hb_page_accounting_ctrl"/>
+    </record>
+    <record id="hb_page_reports" model="homeblend.page">
+        <field name="code">reports</field>
+        <field name="name">التقارير</field>
+        <field name="section">التقارير</field>
+        <field name="sequence">250</field>
+        <field name="view_group_id" ref="group_hb_page_reports"/>
+        <field name="control_group_id" ref="group_hb_page_reports_ctrl"/>
+    </record>
+</odoo>

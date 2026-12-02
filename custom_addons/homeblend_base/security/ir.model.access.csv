@@ -2,3 +2,17 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_homeblend_partner_guarantee_user,homeblend.partner.guarantee.user,model_homeblend_partner_guarantee,homeblend_base.group_homeblend_user,1,1,1,0
 access_homeblend_partner_guarantee_manager,homeblend.partner.guarantee.manager,model_homeblend_partner_guarantee,homeblend_base.group_homeblend_manager,1,1,1,1
 access_homeblend_partner_guarantee_internal,homeblend.partner.guarantee.internal,model_homeblend_partner_guarantee,base.group_user,1,0,0,0
+access_homeblend_page_user,homeblend.page.user,model_homeblend_page,homeblend_base.group_homeblend_user,1,0,0,0
+access_homeblend_page_manager,homeblend.page.manager,model_homeblend_page,homeblend_base.group_homeblend_manager,1,1,1,1
+access_homeblend_page_right_user,homeblend.page.right.user,model_homeblend_page_right,homeblend_base.group_homeblend_user,1,0,0,0
+access_homeblend_page_right_manager,homeblend.page.right.manager,model_homeblend_page_right,homeblend_base.group_homeblend_manager,1,1,1,1
+access_partner_hb_customers_view,res.partner.hb.customers.view,base.model_res_partner,homeblend_base.group_hb_page_customers,1,0,0,0
+access_partner_hb_customers_ctrl,res.partner.hb.customers.ctrl,base.model_res_partner,homeblend_base.group_hb_page_customers_ctrl,1,1,1,0
+access_partner_hb_vendors_view,res.partner.hb.vendors.view,base.model_res_partner,homeblend_base.group_hb_page_vendors,1,0,0,0
+access_partner_hb_vendors_ctrl,res.partner.hb.vendors.ctrl,base.model_res_partner,homeblend_base.group_hb_page_vendors_ctrl,1,1,1,0
+access_product_tmpl_hb_view,product.template.hb.view,product.model_product_template,homeblend_base.group_hb_page_products,1,0,0,0
+access_product_tmpl_hb_ctrl,product.template.hb.ctrl,product.model_product_template,homeblend_base.group_hb_page_products_ctrl,1,1,1,0
+access_product_hb_view,product.product.hb.view,product.model_product_product,homeblend_base.group_hb_page_products,1,0,0,0
+access_product_hb_ctrl,product.product.hb.ctrl,product.model_product_product,homeblend_base.group_hb_page_products_ctrl,1,1,1,0
+access_product_categ_hb_view,product.category.hb.view,product.model_product_category,homeblend_base.group_hb_page_product_categories,1,0,0,0
+access_product_categ_hb_ctrl,product.category.hb.ctrl,product.model_product_category,homeblend_base.group_hb_page_product_categories_ctrl,1,1,1,0

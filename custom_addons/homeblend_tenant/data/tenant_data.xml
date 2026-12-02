@@ -46,4 +46,5 @@
         <field name="interval_type">days</field>
         <field name="active" eval="True"/>
     </record>
+    <function model="res.users" name="_hb_ensure_page_rights_all"/>
 </odoo>

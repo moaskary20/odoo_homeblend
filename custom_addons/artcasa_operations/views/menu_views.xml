@@ -89,7 +89,7 @@
     <!-- نفس قائمة المخزون داخل تطبيق Home Blend -->
     <menuitem id="menu_homeblend_inventory" name="المخزون"
               parent="homeblend_tenant.menu_homeblend_root" sequence="65"
-              groups="homeblend_base.group_homeblend_manager"/>
+              groups="homeblend_base.group_homeblend_manager,homeblend_base.group_hb_page_inventory"/>
     <menuitem id="menu_homeblend_picking_types" name="عمليات المخزن"
               parent="menu_homeblend_inventory" action="stock.stock_picking_type_action" sequence="5"/>
     <menuitem id="menu_homeblend_barcode" name="الجرد بالباركود"

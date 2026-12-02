@@ -1,6 +1,6 @@
 {
     "name": "HomeBlend Base",
-    "version": "19.0.1.13.0",
+    "version": "19.0.1.14.0",
     "category": "Hidden",
     "summary": "أساس شركتَي Home Blend و Art Casa",
     "author": "HomeBlend",
@@ -8,7 +8,9 @@
     "depends": ["base", "contacts", "account", "product", "l10n_eg", "l10n_eg_edi_eta"],
     "data": [
         "security/homeblend_security.xml",
+        "security/homeblend_page_groups.xml",
         "security/ir.model.access.csv",
+        "data/homeblend_page_data.xml",
         "views/res_partner_views.xml",
         "views/res_company_views.xml",
     ],

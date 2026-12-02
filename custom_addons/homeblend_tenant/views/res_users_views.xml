@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_homeblend_users_list" model="ir.ui.view">
+        <field name="name">res.users.list.homeblend</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="المستخدمون">
+                <field name="name"/>
+                <field name="login"/>
+                <field name="lang"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_homeblend_users_form" model="ir.ui.view">
+        <field name="name">res.users.form.homeblend</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="مستخدم Home Blend">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="login"/>
+                        <field name="lang"/>
+                        <field name="active"/>
+                    </group>
+                    <separator string="صفحات Home Blend"/>
+                    <p class="text-muted">حدّد لكل صفحة هل المستخدم يشوفها أو يقدر يتحكم فيها (إنشاء وتعديل).</p>
+                    <field name="hb_page_right_ids" nolabel="1">
+                        <list editable="bottom" create="false" delete="false" default_order="page_sequence">
+                            <field name="page_id" column_invisible="1"/>
+                            <field name="page_sequence" column_invisible="1"/>
+                            <field name="page_section" string="القسم"/>
+                            <field name="page_name" string="الصفحة"/>
+                            <field name="can_view" string="مشاهدة"/>
+                            <field name="can_control" string="تحكم"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_homeblend_users" model="ir.actions.server">
+        <field name="name">المستخدمون</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="state">code</field>
+        <field name="groups_id" eval="[(4, ref('homeblend_base.group_homeblend_manager'))]"/>
+        <field name="code">action = env['res.users'].action_homeblend_users()</field>
+    </record>
+    <menuitem id="menu_homeblend_users" name="المستخدمون"
+              parent="menu_homeblend_root"
+              action="action_homeblend_users"
+              sequence="200"
+              groups="homeblend_base.group_homeblend_manager"/>
+</odoo>
