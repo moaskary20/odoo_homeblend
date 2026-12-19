@@ -18,10 +18,4 @@ patch(StaticList.prototype, {
         }
         return await super._sort(currentIds, orderBy);
     },
-    async _resequence(movedId, targetId) {
-        if (!this.orderBy || !this.orderBy.length) {
-            this.orderBy = fallbackOrderBy(this);
-        }
-        return await super._resequence(movedId, targetId);
-    },
 });
