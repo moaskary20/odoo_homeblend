@@ -128,12 +128,20 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
     def _hb_can_edit_global_discount(self):
         return True
 
+    def _hb_discount_is_per_line(self):
+        return False
+
     def _hb_gross_amount(self):
         self.ensure_one()
         return sum((price or 0.0) * (qty or 0.0) for _disc, price, qty in self._hb_discount_line_values())
 
     def _hb_discount_total_amount(self):
         self.ensure_one()
+        if self._hb_discount_is_per_line():
+            return sum(
+                (price or 0.0) * (qty or 0.0) * ((disc or 0.0) / 100.0)
+                for disc, price, qty in self._hb_discount_line_values()
+            )
         if self.hb_discount_mode == "amount":
             return self.hb_discount_fixed or 0.0
         gross = self._hb_gross_amount()
@@ -143,6 +151,13 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
         """إجمالي شامل الضريبة: قبل الخصم، قيمة الخصم، بعد الخصم."""
         self.ensure_one()
         net = self.amount_total or 0.0
+        if self._hb_discount_is_per_line():
+            gross_untaxed = self._hb_gross_amount()
+            after_untaxed = self.amount_untaxed or 0.0
+            if after_untaxed and gross_untaxed > after_untaxed + 1e-6:
+                gross = net * (gross_untaxed / after_untaxed)
+                return gross, gross - net, net
+            return net, 0.0, net
         percent = self.hb_discount_percent or 0.0
         if percent and 0.0 < percent < 100.0:
             gross = net / (1.0 - (percent / 100.0))
@@ -154,16 +169,23 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
 
     def _hb_max_line_percent(self):
         self.ensure_one()
+        if self._hb_discount_is_per_line():
+            percents = [disc or 0.0 for disc, _price, _qty in self._hb_discount_line_values()]
+            return max(percents) if percents else 0.0
         return self.hb_discount_percent or 0.0
 
     def _hb_has_any_discount(self):
         self.ensure_one()
+        if self._hb_discount_is_per_line():
+            return self._hb_max_line_percent() > 0.0
         return (self.hb_discount_percent or 0.0) > 0.0 or (self.hb_discount_fixed or 0.0) > 0.0
 
     def _hb_apply_global_discount(self):
         if self.env.context.get("hb_applying_global_discount"):
             return
         for rec in self:
+            if rec._hb_discount_is_per_line():
+                continue
             if not rec._hb_discount_applies() or not rec._hb_can_edit_global_discount():
                 continue
             lines = rec._hb_product_line_records()

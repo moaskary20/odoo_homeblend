@@ -176,6 +176,10 @@ class AccountMove(models.Model):
             return False
         return True
 
+    def _hb_discount_is_per_line(self):
+        self.ensure_one()
+        return self._hb_discount_applies()
+
     def _hb_discount_line_values(self):
         self.ensure_one()
         return [
@@ -428,7 +432,6 @@ class AccountMove(models.Model):
     def create(self, vals_list):
         moves = super().create(vals_list)
         moves.filtered(lambda move: move.invoice_line_ids)._hb_check_customer_required()
-        moves._hb_apply_global_discount()
         moves._hb_check_discount_limits()
         for move in moves:
             if move.move_type == "out_invoice" and not move.tenant_id and move.invoice_origin:
@@ -446,12 +449,7 @@ class AccountMove(models.Model):
         if "partner_id" in vals or "move_type" in vals:
             self._hb_check_customer_required()
         if any(key in vals for key in (
-            "invoice_line_ids", "hb_discount_mode", "hb_discount_percent", "hb_discount_fixed",
-        )):
-            self._hb_apply_global_discount()
-        if any(key in vals for key in (
-            "invoice_line_ids", "hb_discount_approval_state", "hb_discount_mode",
-            "hb_discount_percent", "hb_discount_fixed",
+            "invoice_line_ids", "hb_discount_approval_state",
         )):
             self._hb_check_discount_limits()
         if "paper_invoice" in vals or "paper_invoice_filename" in vals:
@@ -557,7 +555,6 @@ class AccountMoveLine(models.Model):
         if self.env.context.get("hb_applying_global_discount"):
             return res
         if any(key in vals for key in ("discount", "price_unit", "quantity")):
-            self.mapped("move_id")._hb_apply_global_discount()
             self.mapped("move_id")._hb_check_discount_limits()
         return res
 
@@ -565,9 +562,6 @@ class AccountMoveLine(models.Model):
     def create(self, vals_list):
         lines = super().create(vals_list)
         if not self.env.context.get("hb_applying_global_discount"):
-            moves = lines.mapped("move_id").filtered(
-                lambda move: move.hb_discount_percent or move.hb_discount_fixed
-            )
-            moves._hb_apply_global_discount()
+            moves = lines.mapped("move_id").filtered(lambda move: move._hb_discount_applies())
             moves._hb_check_discount_limits()
         return lines
