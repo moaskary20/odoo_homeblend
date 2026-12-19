@@ -33,3 +33,4 @@ access_contract_hb_page_view,homeblend.tenant.contract.page.view,model_homeblend
 access_contract_hb_page_ctrl,homeblend.tenant.contract.page.ctrl,model_homeblend_tenant_contract,homeblend_base.group_hb_page_contracts_ctrl,1,1,1,0
 access_discount_right_hb_page_view,homeblend.sale.discount.right.page.view,model_homeblend_sale_discount_right,homeblend_base.group_hb_page_discount_rights,1,0,0,0
 access_discount_right_hb_page_ctrl,homeblend.sale.discount.right.page.ctrl,model_homeblend_sale_discount_right,homeblend_base.group_hb_page_discount_rights_ctrl,1,1,1,1
+access_partner_hb_sales_ctrl,res.partner.hb.sales.ctrl,base.model_res_partner,homeblend_base.group_homeblend_sales,1,1,1,0

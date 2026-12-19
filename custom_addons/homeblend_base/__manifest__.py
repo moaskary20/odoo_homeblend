@@ -1,6 +1,6 @@
 {
     "name": "HomeBlend Base",
-    "version": "19.0.1.14.1",
+    "version": "19.0.1.14.2",
     "category": "Hidden",
     "summary": "أساس شركتَي Home Blend و Art Casa",
     "author": "HomeBlend",
