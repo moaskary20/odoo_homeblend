@@ -23,3 +23,14 @@
     white-space: nowrap;
     writing-mode: horizontal-tb;
 }
+
+.o_form_view .oe_subtotal_footer {
+    writing-mode: horizontal-tb;
+}
+
+.o_form_view .oe_subtotal_footer .o_field_widget,
+.o_form_view .oe_subtotal_footer .o_list_monetary {
+    min-width: 120px;
+    white-space: nowrap;
+    writing-mode: horizontal-tb;
+}

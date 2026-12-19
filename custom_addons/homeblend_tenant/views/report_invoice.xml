@@ -139,6 +139,9 @@
                 </tr>
             </t>
         </xpath>
+        <xpath expr="//span[@t-field='o.amount_residual']" position="replace">
+            <span t-field="o.hb_amount_due" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+        </xpath>
         <xpath expr="//table[@name='invoice_line_table']" position="before">
             <t t-if="o.move_type in ('out_invoice', 'out_refund', 'out_receipt')">
                 <t t-call="homeblend_tenant.hb_invoice_header"/>

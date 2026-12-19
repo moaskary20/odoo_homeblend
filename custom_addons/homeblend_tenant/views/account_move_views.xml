@@ -39,6 +39,13 @@
                     </div>
                 </group>
             </xpath>
+            <xpath expr="//field[@name='amount_residual'][@class='oe_subtotal_footer_separator']" position="attributes">
+                <attribute name="invisible">move_type in ('out_invoice', 'out_refund', 'out_receipt')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='amount_residual'][@class='oe_subtotal_footer_separator']" position="after">
+                <field name="hb_amount_due" class="oe_subtotal_footer_separator"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt')"/>
+            </xpath>
             <xpath expr="//page[@name='invoice_tab']//group[hasclass('oe_invoice_lines_tab')]" position="after">
                 <div class="hb-invoice-discount-wrap"
                      invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt')">

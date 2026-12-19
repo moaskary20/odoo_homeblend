@@ -63,6 +63,11 @@ class AccountMove(models.Model):
         compute="_compute_hb_print_discount_amount",
         currency_field="currency_id",
     )
+    hb_amount_due = fields.Monetary(
+        string="المبلغ المستحق",
+        compute="_compute_hb_amount_due",
+        currency_field="currency_id",
+    )
 
     @api.depends(
         "partner_id",
@@ -119,6 +124,14 @@ class AccountMove(models.Model):
                 move.hb_print_discount_amount = 0.0
                 move.hb_print_gross_amount = 0.0
                 move.hb_print_net_amount = 0.0
+
+    @api.depends("amount_residual", "amount_total", "state", "move_type")
+    def _compute_hb_amount_due(self):
+        for move in self:
+            if move.state == "posted":
+                move.hb_amount_due = move.amount_residual
+            else:
+                move.hb_amount_due = move.amount_total
 
     @api.depends("paper_invoice")
     def _compute_has_paper_invoice(self):
