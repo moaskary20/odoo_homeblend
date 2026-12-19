@@ -4,11 +4,19 @@ from odoo import api, fields, models
 class ResPartner(models.Model):
     _inherit = "res.partner"
 
-    supplier_on_time_rate = fields.Float(string="الالتزام بالمواعيد %", compute="_compute_supplier_performance")
-    supplier_late_po_count = fields.Integer(string="أوامر متأخرة", compute="_compute_supplier_performance")
+    supplier_on_time_rate = fields.Float(
+        string="الالتزام بالمواعيد %",
+        compute="_compute_supplier_performance",
+        compute_sudo=True,
+    )
+    supplier_late_po_count = fields.Integer(
+        string="أوامر متأخرة",
+        compute="_compute_supplier_performance",
+        compute_sudo=True,
+    )
 
     def _compute_supplier_performance(self):
-        Purchase = self.env["purchase.order"]
+        Purchase = self.env["purchase.order"].sudo()
         now = fields.Datetime.now()
         for partner in self:
             orders = Purchase.search([

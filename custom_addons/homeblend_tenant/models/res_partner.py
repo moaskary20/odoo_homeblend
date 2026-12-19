@@ -49,10 +49,15 @@ class ResPartner(models.Model):
     tenant_refund_count = fields.Integer(compute="_compute_tenant_stats")
     tenant_last_deal_date = fields.Datetime(string="آخر تعامل", compute="_compute_tenant_stats")
 
-    vendor_purchase_order_ids = fields.One2many("purchase.order", "partner_id", string="أوامر الشراء")
-    vendor_payment_count = fields.Integer(compute="_compute_vendor_file")
-    vendor_last_purchase_date = fields.Datetime(string="آخر أمر شراء", compute="_compute_vendor_file")
-    vendor_last_bill_date = fields.Date(string="آخر فاتورة مورد", compute="_compute_vendor_file")
+    vendor_purchase_order_ids = fields.One2many(
+        "purchase.order",
+        "partner_id",
+        string="أوامر الشراء",
+        groups="purchase.group_purchase_user,homeblend_base.group_homeblend_manager,homeblend_base.group_hb_page_purchase_orders",
+    )
+    vendor_payment_count = fields.Integer(compute="_compute_vendor_file", compute_sudo=True)
+    vendor_last_purchase_date = fields.Datetime(string="آخر أمر شراء", compute="_compute_vendor_file", compute_sudo=True)
+    vendor_last_bill_date = fields.Date(string="آخر فاتورة مورد", compute="_compute_vendor_file", compute_sudo=True)
 
     def _compute_tenant_contract_count(self):
         data = self.env["homeblend.tenant.contract"]._read_group(
@@ -93,9 +98,9 @@ class ResPartner(models.Model):
             ]) if invoices else 0
 
     def _compute_vendor_file(self):
-        Purchase = self.env["purchase.order"]
-        Move = self.env["account.move"]
-        Payment = self.env["account.payment"]
+        Purchase = self.env["purchase.order"].sudo()
+        Move = self.env["account.move"].sudo()
+        Payment = self.env["account.payment"].sudo()
         for partner in self:
             last_po = Purchase.search([("partner_id", "=", partner.id)], order="date_order desc", limit=1)
             last_bill = Move.search([

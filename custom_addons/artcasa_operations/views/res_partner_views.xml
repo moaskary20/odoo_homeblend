@@ -6,8 +6,10 @@
         <field name="inherit_id" ref="homeblend_base.view_partner_form_homeblend"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='supplier_quality_score']" position="after">
-                <field name="supplier_on_time_rate"/>
-                <field name="supplier_late_po_count"/>
+                <field name="supplier_on_time_rate"
+                       groups="purchase.group_purchase_user,homeblend_base.group_homeblend_manager,homeblend_base.group_hb_page_purchase_orders"/>
+                <field name="supplier_late_po_count"
+                       groups="purchase.group_purchase_user,homeblend_base.group_homeblend_manager,homeblend_base.group_hb_page_purchase_orders"/>
             </xpath>
         </field>
     </record>

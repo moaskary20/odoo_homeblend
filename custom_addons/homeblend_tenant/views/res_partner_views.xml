@@ -71,13 +71,14 @@
         <field name="inherit_id" ref="homeblend_base.view_partner_form_homeblend"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='homeblend_vendor']" position="inside">
-                <group string="سجل التعامل">
+                <group string="سجل التعامل" groups="purchase.group_purchase_user,homeblend_base.group_homeblend_manager,homeblend_base.group_hb_page_purchase_orders">
                     <group>
                         <field name="vendor_last_purchase_date"/>
                         <field name="vendor_last_bill_date"/>
                     </group>
                 </group>
-                <field name="vendor_purchase_order_ids" readonly="1">
+                <field name="vendor_purchase_order_ids" readonly="1"
+                       groups="purchase.group_purchase_user,homeblend_base.group_homeblend_manager,homeblend_base.group_hb_page_purchase_orders">
                     <list>
                         <field name="name"/>
                         <field name="date_order"/>
