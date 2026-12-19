@@ -1,6 +1,6 @@
 {
     "name": "Home Blend Tenants",
-    "version": "19.0.1.64.0",
+    "version": "19.0.1.64.1",
     "category": "Sales",
     "summary": "المستأجرون والعقود والعمولات",
     "author": "HomeBlend",
@@ -41,6 +41,7 @@
         "web.assets_backend": [
             "homeblend_tenant/static/src/scss/invoice_form.scss",
             "homeblend_tenant/static/src/views/hide_invoice_upload.js",
+            "homeblend_tenant/static/src/views/fix_list_orderby.js",
             "homeblend_tenant/static/src/views/hb_barcode_scan.js",
             "homeblend_tenant/static/src/views/hb_barcode_scan.xml",
         ],
