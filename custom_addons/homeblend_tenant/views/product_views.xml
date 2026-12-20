@@ -42,6 +42,11 @@
                        required="sale_ok and not hb_internal_product"
                        invisible="hb_internal_product"
                        domain="[('state', 'in', ('draft', 'active'))]"/>
+                <field name="hb_size" readonly="1" invisible="not hb_size"/>
+                <field name="hb_tile_m2" readonly="1" invisible="not hb_size"/>
+                <field name="hb_carton_m2" invisible="not hb_size"/>
+                <field name="hb_price_meter" readonly="1" invisible="not hb_size"/>
+                <field name="hb_price_carton" readonly="1" invisible="not hb_size"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="الباركود" name="hb_barcode">
@@ -76,6 +81,10 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="after">
                 <field name="hb_contract_id" optional="show" string="التعاقد"/>
+                <field name="hb_size" optional="show" string="المقاس"/>
+                <field name="hb_carton_m2" optional="show" string="م² الكرتونة"/>
+                <field name="hb_price_meter" optional="show" string="سعر المتر"/>
+                <field name="hb_price_carton" optional="hide" string="سعر الكرتونة"/>
             </xpath>
         </field>
     </record>

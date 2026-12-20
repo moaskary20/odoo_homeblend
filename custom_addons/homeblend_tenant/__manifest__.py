@@ -1,6 +1,6 @@
 {
     "name": "Home Blend Tenants",
-    "version": "19.0.1.64.3",
+    "version": "19.0.1.65.0",
     "category": "Sales",
     "summary": "المستأجرون والعقود والعمولات",
     "author": "HomeBlend",
@@ -24,6 +24,7 @@
         "security/ir.model.access.csv",
         "security/tenant_security.xml",
         "data/tenant_data.xml",
+        "data/ceramic_uom_data.xml",
         "views/tenant_contract_views.xml",
         "views/sale_order_views.xml",
         "views/account_move_views.xml",

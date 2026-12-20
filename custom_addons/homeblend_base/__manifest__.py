@@ -1,11 +1,11 @@
 {
     "name": "HomeBlend Base",
-    "version": "19.0.1.14.2",
+    "version": "19.0.1.14.3",
     "category": "Hidden",
     "summary": "أساس شركتَي Home Blend و Art Casa",
     "author": "HomeBlend",
     "license": "LGPL-3",
-    "depends": ["base", "contacts", "account", "product", "l10n_eg", "l10n_eg_edi_eta"],
+    "depends": ["base", "contacts", "account", "product", "uom", "l10n_eg", "l10n_eg_edi_eta"],
     "data": [
         "security/homeblend_security.xml",
         "security/homeblend_page_groups.xml",

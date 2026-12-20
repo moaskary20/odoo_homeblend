@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="uom_hb_meter" model="uom.uom">
+        <field name="name">متر</field>
+        <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+        <field name="relative_factor">1.0</field>
+        <field name="rounding">0.0001</field>
+    </record>
+    <function model="product.template" name="_hb_migrate_ceramic_uoms"/>
+</odoo>

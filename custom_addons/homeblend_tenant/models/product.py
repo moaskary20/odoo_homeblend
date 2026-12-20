@@ -3,6 +3,9 @@ import re
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Command
+
+from .ceramic_size import carton_m2_for_size, parse_tile_size, tile_area_m2
 
 
 def _ean13_check_digit(twelve):
@@ -31,6 +34,28 @@ class ProductTemplate(models.Model):
         default=False,
         help="منتجات العمولة والغرامة لا ترتبط بتعاقد.",
     )
+    hb_size = fields.Char(string="المقاس", compute="_compute_hb_size_prices", store=True)
+    hb_tile_m2 = fields.Float(
+        string="مساحة البلاطة م²",
+        compute="_compute_hb_size_prices",
+        store=True,
+        digits=(12, 6),
+    )
+    hb_carton_m2 = fields.Float(
+        string="مساحة الكرتونة م²",
+        digits=(12, 4),
+        help="عدد الأمتار داخل الكرتونة. سعر الكرتونة = سعر المتر × هذه المساحة.",
+    )
+    hb_price_meter = fields.Float(
+        string="سعر المتر",
+        compute="_compute_hb_size_prices",
+        digits="Product Price",
+    )
+    hb_price_carton = fields.Float(
+        string="سعر الكرتونة",
+        compute="_compute_hb_size_prices",
+        digits="Product Price",
+    )
 
     def _hb_requires_contract(self):
         self.ensure_one()
@@ -49,16 +74,141 @@ class ProductTemplate(models.Model):
             if not tmpl.hb_contract_id:
                 raise ValidationError(_("لا يمكن إنشاء أو حفظ منتج بيع بدون ربطه بتعاقد."))
 
+    @api.depends("name", "list_price", "hb_carton_m2")
+    def _compute_hb_size_prices(self):
+        for tmpl in self:
+            width, height, label = parse_tile_size(tmpl.name)
+            tmpl.hb_size = label
+            tmpl.hb_tile_m2 = tile_area_m2(width, height) if width else 0.0
+            tmpl.hb_price_meter = tmpl.list_price or 0.0
+            tmpl.hb_price_carton = (tmpl.list_price or 0.0) * (tmpl.hb_carton_m2 or 0.0)
+
+    def _hb_is_ceramic(self):
+        self.ensure_one()
+        if self.hb_internal_product:
+            return False
+        width, _height, _label = parse_tile_size(self.name)
+        return bool(width)
+
+    def _hb_default_carton_m2(self):
+        self.ensure_one()
+        width, height, _label = parse_tile_size(self.name)
+        if not width:
+            return 0.0
+        return carton_m2_for_size(width, height, self.name)
+
+    def _hb_get_meter_uom(self):
+        return self.env.ref("homeblend_tenant.uom_hb_meter")
+
+    def _hb_get_carton_uom(self, carton_m2):
+        meter = self._hb_get_meter_uom()
+        factor = round(carton_m2 or 0.0, 4)
+        if factor <= 0:
+            return self.env["uom.uom"]
+        Uom = self.env["uom.uom"].sudo()
+        existing = Uom.search([
+            ("name", "=", "كرتونة"),
+            ("relative_uom_id", "=", meter.id),
+        ])
+        for uom in existing:
+            if abs((uom.relative_factor or 0.0) - factor) < 1e-6:
+                return uom
+        return Uom.create({
+            "name": "كرتونة",
+            "relative_uom_id": meter.id,
+            "relative_factor": factor,
+            "rounding": 0.0001,
+        })
+
+    def _hb_sync_ceramic_uoms(self):
+        if self.env.context.get("hb_syncing_uom"):
+            return
+        meter = self._hb_get_meter_uom()
+        for tmpl in self:
+            if not tmpl._hb_is_ceramic():
+                continue
+            carton_m2 = tmpl.hb_carton_m2 or tmpl._hb_default_carton_m2()
+            vals = {}
+            if not tmpl.hb_carton_m2 and carton_m2:
+                vals["hb_carton_m2"] = carton_m2
+            carton = tmpl._hb_get_carton_uom(carton_m2)
+            current_uom = tmpl.uom_id
+            if current_uom != meter:
+                tmpl._hb_retarget_uom_documents(current_uom, meter)
+                vals["uom_id"] = meter.id
+            if carton:
+                vals["uom_ids"] = [Command.set(carton.ids)]
+            if vals:
+                tmpl.with_context(hb_syncing_uom=True).write(vals)
+
+    def _hb_retarget_uom_documents(self, old_uom, new_uom):
+        if not old_uom or not new_uom or old_uom == new_uom:
+            return
+        mapping = [
+            ("account.move.line", "product_uom_id"),
+            ("sale.order.line", "product_uom_id"),
+            ("purchase.order.line", "product_uom_id"),
+            ("stock.move", "product_uom"),
+        ]
+        products = self.product_variant_ids
+        if not products:
+            return
+        for model_name, field_name in mapping:
+            if model_name not in self.env:
+                continue
+            Model = self.env[model_name].sudo()
+            if field_name not in Model._fields:
+                continue
+            recs = Model.search([
+                ("product_id", "in", products.ids),
+                (field_name, "=", old_uom.id),
+            ])
+            if not recs:
+                continue
+            try:
+                recs.with_context(check_move_validity=False).write({field_name: new_uom.id})
+            except Exception:
+                table = Model._table
+                self.env.cr.execute(
+                    "UPDATE %s SET %s = %%s WHERE id IN %%s" % (table, field_name),
+                    [new_uom.id, tuple(recs.ids)],
+                )
+
+    @api.model
+    def _hb_migrate_ceramic_uoms(self):
+        templates = self.search([
+            ("hb_internal_product", "=", False),
+            ("sale_ok", "=", True),
+        ])
+        ceramics = templates.filtered(lambda tmpl: tmpl._hb_is_ceramic())
+        for tmpl in ceramics:
+            if not tmpl.hb_carton_m2:
+                tmpl.with_context(hb_syncing_uom=True).write({
+                    "hb_carton_m2": tmpl._hb_default_carton_m2(),
+                })
+        ceramics._hb_sync_ceramic_uoms()
+        return True
+
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get("hb_carton_m2"):
+                width, height, _label = parse_tile_size(vals.get("name"))
+                if width:
+                    vals["hb_carton_m2"] = carton_m2_for_size(width, height, vals.get("name"))
         records = super().create(vals_list)
         records._hb_check_contract()
+        records.filtered(lambda tmpl: tmpl._hb_is_ceramic())._hb_sync_ceramic_uoms()
         return records
 
     def write(self, vals):
         res = super().write(vals)
         if any(key in vals for key in ("hb_contract_id", "sale_ok", "hb_internal_product", "default_code")):
             self._hb_check_contract()
+        if not self.env.context.get("hb_syncing_uom") and any(
+            key in vals for key in ("name", "hb_carton_m2", "uom_id", "sale_ok")
+        ):
+            self.filtered(lambda tmpl: tmpl._hb_is_ceramic())._hb_sync_ceramic_uoms()
         return res
 
     def _hb_barcode_value(self):
@@ -183,6 +333,10 @@ class ProductProduct(models.Model):
         index=True,
     )
     hb_internal_product = fields.Boolean(related="product_tmpl_id.hb_internal_product", store=True)
+    hb_size = fields.Char(related="product_tmpl_id.hb_size")
+    hb_carton_m2 = fields.Float(related="product_tmpl_id.hb_carton_m2")
+    hb_price_meter = fields.Float(related="product_tmpl_id.hb_price_meter")
+    hb_price_carton = fields.Float(related="product_tmpl_id.hb_price_carton")
 
 
 class HomeblendProductBarcodeWizard(models.TransientModel):
