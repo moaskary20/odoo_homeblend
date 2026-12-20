@@ -22,10 +22,10 @@
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='discount']" position="attributes">
                 <attribute name="optional">show</attribute>
-                <attribute name="readonly">parent.state != 'draft'</attribute>
+                <attribute name="readonly">parent.state != 'draft' or parent.hb_discount_approval_state == 'pending'</attribute>
             </xpath>
             <xpath expr="//field[@name='invoice_line_ids']/form//field[@name='discount']" position="attributes">
-                <attribute name="readonly">parent.state != 'draft'</attribute>
+                <attribute name="readonly">parent.state != 'draft' or parent.hb_discount_approval_state == 'pending'</attribute>
             </xpath>
             <xpath expr="//page[@name='invoice_tab']" position="before">
                 <group string="مسح الصنف بالباركود"

@@ -185,6 +185,23 @@ class SaleOrder(models.Model):
 class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
+    @api.onchange("discount")
+    def _onchange_hb_line_discount(self):
+        order = self.order_id
+        if not order:
+            return
+        allowed = order._hb_allowed_line_percent()
+        if (self.discount or 0.0) > allowed + 1e-6:
+            self.discount = allowed
+            return {
+                "warning": {
+                    "title": _("خصم غير مسموح"),
+                    "message": _(
+                        "حد الخصم المسموح لك على البند هو %.2f%%. لخصم أكبر أرسل المستند للمدير."
+                    ) % allowed,
+                }
+            }
+
     def write(self, vals):
         if "discount" in vals and not self.env.context.get("hb_applying_global_discount"):
             self.mapped("order_id")._hb_assert_can_edit_discount()

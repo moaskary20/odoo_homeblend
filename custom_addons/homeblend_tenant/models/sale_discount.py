@@ -238,37 +238,71 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
             if rec.hb_discount_approval_state == "pending" and rec.hb_discount_approver_id != self.env.user:
                 raise UserError(_("لا يمكن تعديل الخصم أثناء انتظار موافقة المدير."))
 
+    def _hb_discount_actor(self):
+        self.ensure_one()
+        salesperson = self.env.user
+        if self._name == "account.move" and self.invoice_user_id:
+            salesperson = self.invoice_user_id
+        elif self._name == "sale.order" and self.user_id:
+            salesperson = self.user_id
+        if self.env.su:
+            return salesperson
+        return self.env.user
+
+    def _hb_allowed_line_percent(self, user=None):
+        self.ensure_one()
+        Rights = self.env["homeblend.sale.discount.right"]
+        user = user or self._hb_discount_actor()
+        if Rights._user_is_unlimited(user):
+            return 100.0
+        if self.hb_discount_approval_state == "approved":
+            return self.hb_discount_requested_percent or 0.0
+        right = Rights.get_right_for(user, self.company_id)
+        return (right.max_percent or 0.0) if right else 0.0
+
+    def _hb_allowed_discount_amount(self, user=None):
+        self.ensure_one()
+        Rights = self.env["homeblend.sale.discount.right"]
+        user = user or self._hb_discount_actor()
+        if Rights._user_is_unlimited(user):
+            return False
+        if self.hb_discount_approval_state == "approved":
+            return self.hb_discount_requested_amount or 0.0
+        right = Rights.get_right_for(user, self.company_id)
+        return (right.max_amount or 0.0) if right else 0.0
+
     def _hb_check_discount_limits(self):
         if self.env.context.get("hb_skip_discount_check"):
             return
         Rights = self.env["homeblend.sale.discount.right"]
-        if Rights._user_is_unlimited():
-            return
         for rec in self:
             if not rec._hb_discount_applies():
                 continue
-            if rec.hb_discount_approval_state == "approved":
+            actor = rec._hb_discount_actor()
+            if not rec.env.su and Rights._user_is_unlimited(rec.env.user):
                 continue
-            if rec.hb_discount_approval_state == "pending":
+            if Rights._user_is_unlimited(actor):
                 continue
             if not rec._hb_has_any_discount():
                 continue
-            right = Rights.get_right_for(self.env.user, rec.company_id)
-            if not right:
+            right = Rights.get_right_for(actor, rec.company_id)
+            allowed_percent = rec._hb_allowed_line_percent(actor)
+            allowed_amount = rec._hb_allowed_discount_amount(actor)
+            max_line = rec._hb_max_line_percent()
+            total_amount = rec._hb_discount_total_amount()
+            if rec.hb_discount_approval_state != "approved" and not right:
                 raise UserError(_(
                     "ليس لديك صلاحية إعطاء خصم. اطلب من المدير صلاحية، أو أرسل المستند للمدير لخصم أكبر."
                 ))
-            max_line = rec._hb_max_line_percent()
-            total_amount = rec._hb_discount_total_amount()
-            if right.max_percent and max_line > right.max_percent + 1e-6:
+            if max_line > allowed_percent + 1e-6:
                 raise UserError(_(
                     "نسبة الخصم %.2f%% أكبر من حدك (%.2f%%). أرسل المستند للمدير لخصم أكبر."
-                ) % (max_line, right.max_percent))
-            if right.max_amount and total_amount > right.max_amount + 1e-6:
+                ) % (max_line, allowed_percent))
+            if allowed_amount and total_amount > allowed_amount + 1e-6:
                 raise UserError(_(
                     "مبلغ الخصم %.2f أكبر من حدك (%.2f). أرسل المستند للمدير لخصم أكبر."
-                ) % (total_amount, right.max_amount))
-            if not right.max_percent and not right.max_amount:
+                ) % (total_amount, allowed_amount))
+            if rec.hb_discount_approval_state != "approved" and right and not right.max_percent and not right.max_amount:
                 raise UserError(_(
                     "صلاحية الخصم المسجلة لك بلا حد نسبة أو مبلغ. أرسل المستند للمدير لخصم أكبر."
                 ))

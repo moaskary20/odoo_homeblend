@@ -561,6 +561,29 @@ class AccountMoveLine(models.Model):
             else:
                 line.hb_contract_label = contract.tenant_id.display_name or contract.name or ""
 
+    @api.onchange("discount")
+    def _onchange_hb_line_discount(self):
+        move = self.move_id
+        if not move or not move._hb_discount_applies():
+            return
+        allowed = move._hb_allowed_line_percent()
+        if (self.discount or 0.0) > allowed + 1e-6:
+            self.discount = allowed
+            return {
+                "warning": {
+                    "title": _("خصم غير مسموح"),
+                    "message": _(
+                        "حد الخصم المسموح لك على البند هو %.2f%%. لخصم أكبر أرسل الفاتورة للمدير."
+                    ) % allowed,
+                }
+            }
+
+    @api.constrains("discount")
+    def _constrain_hb_line_discount(self):
+        if self.env.context.get("hb_skip_discount_check"):
+            return
+        self.mapped("move_id").filtered(lambda move: move._hb_discount_applies())._hb_check_discount_limits()
+
     def write(self, vals):
         if "discount" in vals and not self.env.context.get("hb_applying_global_discount"):
             self.mapped("move_id")._hb_assert_can_edit_discount()
