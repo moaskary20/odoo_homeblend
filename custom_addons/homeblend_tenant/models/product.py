@@ -141,6 +141,11 @@ class ProductTemplate(models.Model):
             if vals:
                 tmpl.with_context(hb_syncing_uom=True).write(vals)
 
+    def _check_uom_not_in_invoice(self):
+        if self.env.context.get("hb_syncing_uom"):
+            return
+        return super()._check_uom_not_in_invoice()
+
     def _hb_retarget_uom_documents(self, old_uom, new_uom):
         if not old_uom or not new_uom or old_uom == new_uom:
             return
@@ -149,30 +154,23 @@ class ProductTemplate(models.Model):
             ("sale.order.line", "product_uom_id"),
             ("purchase.order.line", "product_uom_id"),
             ("stock.move", "product_uom"),
+            ("stock.move", "product_uom_id"),
         ]
         products = self.product_variant_ids
         if not products:
             return
+        product_ids = tuple(products.ids)
         for model_name, field_name in mapping:
             if model_name not in self.env:
                 continue
             Model = self.env[model_name].sudo()
             if field_name not in Model._fields:
                 continue
-            recs = Model.search([
-                ("product_id", "in", products.ids),
-                (field_name, "=", old_uom.id),
-            ])
-            if not recs:
-                continue
-            try:
-                recs.with_context(check_move_validity=False).write({field_name: new_uom.id})
-            except Exception:
-                table = Model._table
-                self.env.cr.execute(
-                    "UPDATE %s SET %s = %%s WHERE id IN %%s" % (table, field_name),
-                    [new_uom.id, tuple(recs.ids)],
-                )
+            self.env.cr.execute(
+                "UPDATE %s SET %s = %%s WHERE product_id IN %%s AND %s = %%s"
+                % (Model._table, field_name, field_name),
+                [new_uom.id, product_ids, old_uom.id],
+            )
 
     @api.model
     def _hb_migrate_ceramic_uoms(self):
