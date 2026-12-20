@@ -121,7 +121,7 @@ class ProductTemplate(models.Model):
         })
 
     def _hb_sync_ceramic_uoms(self):
-        if self.env.context.get("hb_syncing_uom"):
+        if self.env.context.get("hb_syncing_uom") or not self:
             return
         meter = self._hb_get_meter_uom()
         for tmpl in self:
