@@ -38,6 +38,8 @@
                        invisible="hb_discount_approval_state == 'none'"/>
                 <field name="hb_discount_request_note" readonly="1"
                        invisible="hb_discount_approval_state == 'none'"/>
+                <field name="hb_discount_request_details" readonly="1"
+                       invisible="not hb_discount_request_details"/>
             </xpath>
             <xpath expr="//field[@name='order_line']//field[@name='product_uom_id']" position="attributes">
                 <attribute name="optional">show</attribute>

@@ -125,6 +125,8 @@
                        invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or hb_discount_approval_state == 'none'"/>
                 <field name="hb_discount_request_note" readonly="1"
                        invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or hb_discount_approval_state == 'none'"/>
+                <field name="hb_discount_request_details" readonly="1"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'out_receipt') or not hb_discount_request_details"/>
             </xpath>
         </field>
     </record>

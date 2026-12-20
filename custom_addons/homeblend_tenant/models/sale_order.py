@@ -190,7 +190,7 @@ class SaleOrderLine(models.Model):
         order = self.order_id
         if not order:
             return
-        allowed = order._hb_allowed_line_percent()
+        allowed = order._hb_allowed_line_percent(line=self)
         if (self.discount or 0.0) > allowed + 1e-6:
             self.discount = allowed
             return {

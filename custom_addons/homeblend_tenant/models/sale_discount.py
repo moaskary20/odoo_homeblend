@@ -22,6 +22,18 @@ class HomeblendSaleDiscountRight(models.Model):
         default=lambda self: self.env.company,
         index=True,
     )
+    contract_id = fields.Many2one(
+        "homeblend.tenant.contract",
+        string="التعاقد / الشركة",
+        ondelete="cascade",
+        index=True,
+        domain="[('company_id', '=', company_id), ('state', 'in', ('draft', 'active'))]",
+    )
+    tenant_id = fields.Many2one(
+        related="contract_id.tenant_id",
+        string="المستأجر",
+        store=True,
+    )
     currency_id = fields.Many2one(related="company_id.currency_id")
     max_percent = fields.Float(string="أقصى نسبة خصم %")
     max_amount = fields.Monetary(string="أقصى مبلغ خصم")
@@ -34,8 +46,8 @@ class HomeblendSaleDiscountRight(models.Model):
     active = fields.Boolean(default=True)
 
     _user_company_uniq = models.Constraint(
-        "unique(user_id, company_id)",
-        "يوجد بالفعل صلاحية خصم لهذا الموظف في نفس الشركة.",
+        "unique(user_id, company_id, contract_id)",
+        "يوجد بالفعل صلاحية خصم لهذا الموظف على نفس التعاقد.",
     )
 
     @api.constrains("max_percent", "max_amount")
@@ -46,6 +58,20 @@ class HomeblendSaleDiscountRight(models.Model):
             if rec.max_amount < 0:
                 raise ValidationError(_("مبلغ الخصم لا يمكن أن يكون سالباً."))
 
+    @api.constrains("user_id", "company_id", "contract_id")
+    def _check_fallback_unique(self):
+        for rec in self:
+            if rec.contract_id:
+                continue
+            others = self.search_count([
+                ("id", "!=", rec.id),
+                ("user_id", "=", rec.user_id.id),
+                ("company_id", "=", rec.company_id.id),
+                ("contract_id", "=", False),
+            ])
+            if others:
+                raise ValidationError(_("يوجد بالفعل صلاحية خصم عامة لهذا الموظف بدون تعاقد."))
+
     @api.model
     def _user_is_unlimited(self, user=None):
         user = user or self.env.user
@@ -54,14 +80,19 @@ class HomeblendSaleDiscountRight(models.Model):
         ) or user.has_group("base.group_system")
 
     @api.model
-    def get_right_for(self, user=None, company=None):
+    def get_right_for(self, user=None, company=None, contract=None):
         user = user or self.env.user
         company = company or self.env.company
-        return self.sudo().search([
+        domain = [
             ("user_id", "=", user.id),
             ("company_id", "=", company.id),
             ("active", "=", True),
-        ], limit=1)
+        ]
+        if contract:
+            specific = self.sudo().search(domain + [("contract_id", "=", contract.id)], limit=1)
+            if specific:
+                return specific
+        return self.sudo().search(domain + [("contract_id", "=", False)], limit=1)
 
     @api.model
     def _fallback_manager(self):
@@ -94,6 +125,7 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
     hb_discount_requested_amount = fields.Float(string="المبلغ المطلوب", copy=False)
     hb_discount_approver_id = fields.Many2one("res.users", string="مدير الخصم", copy=False)
     hb_discount_activity_id = fields.Many2one("mail.activity", string="نشاط موافقة الخصم", copy=False)
+    hb_discount_request_details = fields.Text(string="بنود طلب الخصم", copy=False)
     hb_is_discount_approver = fields.Boolean(compute="_compute_hb_is_discount_approver")
     hb_discount_mode = fields.Selection(
         [
@@ -249,7 +281,13 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
             return salesperson
         return self.env.user
 
-    def _hb_allowed_line_percent(self, user=None):
+    def _hb_line_contract(self, line):
+        product = line.product_id
+        if product and "hb_contract_id" in product._fields:
+            return product.hb_contract_id
+        return self.env["homeblend.tenant.contract"]
+
+    def _hb_allowed_line_percent(self, user=None, line=None):
         self.ensure_one()
         Rights = self.env["homeblend.sale.discount.right"]
         user = user or self._hb_discount_actor()
@@ -257,7 +295,8 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
             return 100.0
         if self.hb_discount_approval_state == "approved":
             return self.hb_discount_requested_percent or 0.0
-        right = Rights.get_right_for(user, self.company_id)
+        contract = self._hb_line_contract(line) if line else False
+        right = Rights.get_right_for(user, self.company_id, contract)
         return (right.max_percent or 0.0) if right else 0.0
 
     def _hb_allowed_discount_amount(self, user=None):
@@ -286,18 +325,27 @@ class HomeblendDiscountDocumentMixin(models.AbstractModel):
             if not rec._hb_has_any_discount():
                 continue
             right = Rights.get_right_for(actor, rec.company_id)
-            allowed_percent = rec._hb_allowed_line_percent(actor)
             allowed_amount = rec._hb_allowed_discount_amount(actor)
-            max_line = rec._hb_max_line_percent()
             total_amount = rec._hb_discount_total_amount()
             if rec.hb_discount_approval_state != "approved" and not right:
                 raise UserError(_(
                     "ليس لديك صلاحية إعطاء خصم. اطلب من المدير صلاحية، أو أرسل المستند للمدير لخصم أكبر."
                 ))
-            if max_line > allowed_percent + 1e-6:
-                raise UserError(_(
-                    "نسبة الخصم %.2f%% أكبر من حدك (%.2f%%). أرسل المستند للمدير لخصم أكبر."
-                ) % (max_line, allowed_percent))
+            for line in rec._hb_product_line_records():
+                allowed_percent = rec._hb_allowed_line_percent(actor, line)
+                if (line.discount or 0.0) > allowed_percent + 1e-6:
+                    contract = rec._hb_line_contract(line)
+                    company_name = (
+                        contract.tenant_id.display_name or contract.name
+                        if contract else ""
+                    )
+                    raise UserError(_(
+                        "خصم البند %s%s أكبر من حدك (%.2f%%). أرسل المستند للمدير لخصم أكبر."
+                    ) % (
+                        line.product_id.display_name or line.display_name or "",
+                        (" — %s" % company_name) if company_name else "",
+                        allowed_percent,
+                    ))
             if allowed_amount and total_amount > allowed_amount + 1e-6:
                 raise UserError(_(
                     "مبلغ الخصم %.2f أكبر من حدك (%.2f). أرسل المستند للمدير لخصم أكبر."

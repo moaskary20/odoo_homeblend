@@ -566,7 +566,7 @@ class AccountMoveLine(models.Model):
         move = self.move_id
         if not move or not move._hb_discount_applies():
             return
-        allowed = move._hb_allowed_line_percent()
+        allowed = move._hb_allowed_line_percent(line=self)
         if (self.discount or 0.0) > allowed + 1e-6:
             self.discount = allowed
             return {
